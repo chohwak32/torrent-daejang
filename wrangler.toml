@@ -1,0 +1,16 @@
+name = "torrent-daejang"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "torrent_daejang_db"
+database_id = "d615fe16-e539-4f34-8a84-9e609994f917"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "torrent-daejang-files"
