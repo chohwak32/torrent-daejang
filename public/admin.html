@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>토렌트 대장 관리자 페이지 (admin32)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap');
+    body { font-family: 'Noto Sans KR', sans-serif; background: #f3f4f6; color: #111827; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-black">AD</div>
+        <div>
+          <div class="text-sm font-black">토렌트 대장 관리자 페이지</div>
+          <div id="authStatus" class="text-[11px] text-gray-500">로그인 필요 (ID: admin32)</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold hover:bg-gray-50">홈페이지 보기</a>
+        <button id="logoutBtn" class="hidden px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <section id="loginCard" class="max-w-md mx-auto bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4">
+      <div class="space-y-1">
+        <h1 class="text-xl font-black">관리자 로그인</h1>
+        <p class="text-xs text-gray-500">기본 관리자 ID는 <strong>admin32</strong>입니다. Cloudflare Secrets에 <code>ADMIN_PASSWORD</code>를 설정해 사용하세요.</p>
+      </div>
+      <form id="loginForm" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold mb-1">관리자 ID</label>
+          <input id="loginId" type="text" value="admin32" required class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">비밀번호</label>
+          <input id="loginPw" type="password" required placeholder="비밀번호 입력" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold">로그인</button>
+      </form>
+    </section>
+
+    <section id="adminPanel" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
+          <h2 class="text-base font-black flex items-center gap-2">
+            <i data-lucide="upload-cloud" class="w-5 h-5 text-sky-600"></i> 파일 &amp; 이미지 업로드
+          </h2>
+          <form id="adminUploadForm" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">자료 제목</label>
+              <input id="upTitle" type="text" placeholder="미입력 시 파일명 사용" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold mb-1">카테고리</label>
+                <select id="upCat" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none">
+                  <option>영화</option><option>드라마</option><option>시리즈</option><option>애니</option><option>영상·유틸</option><option>예능</option><option>게임</option><option>음악</option><option>가이드</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">태그 (쉼표 구분)</label>
+                <input id="upTags" type="text" placeholder="4K, 한글자막" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">업로드 파일 (필수)</label>
+              <input id="upFile" type="file" required class="w-full rounded-lg border border-gray-300 p-1.5" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">대표 이미지 / 포스터 (선택)</label>
+              <input id="upImg" type="file" accept="image/*" class="w-full rounded-lg border border-gray-300 p-1.5" />
+              <img id="imgPreview" src="" alt="" class="hidden mt-2 w-full h-40 object-cover rounded-lg border border-gray-200" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">설명</label>
+              <textarea id="upDesc" rows="2" placeholder="자료 설명" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none resize-none"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">R2 &amp; D1에 등록</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-black">등록된 자료 관리</h2>
+            <button id="refreshBtn" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold hover:bg-gray-50">새로고침</button>
+          </div>
+          <div id="adminList" class="divide-y divide-gray-100 text-xs"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-gray-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    const TOKEN_KEY = 'td_admin_token';
+    const $ = (id) => document.getElementById(id);
+
+    const toast = (msg) => {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    };
+
+    const fmtBytes = (b = 0) => {
+      if (!b) return '0 B';
+      const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(b) / Math.log(1024));
+      return `${(b / Math.pow(1024, i)).toFixed(1)} ${u[i]}`;
+    };
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY) || '';
+    }
+
+    async function verifySession() {
+      const token = getToken();
+      if (!token) return showLogin();
+      const res = await fetch('/api/admin/verify', { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) {
+        localStorage.removeItem(TOKEN_KEY);
+        return showLogin();
+      }
+      const data = await res.json();
+      showPanel(data.adminId);
+      loadAdminItems();
+    }
+
+    function showLogin() {
+      $('loginCard').classList.remove('hidden');
+      $('adminPanel').classList.add('hidden');
+      $('logoutBtn').classList.add('hidden');
+      $('authStatus').textContent = '로그인 필요 (ID: admin32)';
+    }
+
+    function showPanel(adminId) {
+      $('loginCard').classList.add('hidden');
+      $('adminPanel').classList.remove('hidden');
+      $('logoutBtn').classList.remove('hidden');
+      $('authStatus').textContent = `접속 중: ${adminId}`;
+      lucide.createIcons();
+    }
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: $('loginId').value.trim(), password: $('loginPw').value }),
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || '로그인 실패');
+      localStorage.setItem(TOKEN_KEY, data.token);
+      showPanel(data.adminId);
+      toast('관리자 로그인 성공');
+      loadAdminItems();
+    });
+
+    $('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(TOKEN_KEY);
+      showLogin();
+      toast('로그아웃되었습니다.');
+    });
+
+    $('upImg').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return $('imgPreview').classList.add('hidden');
+      const r = new FileReader();
+      r.onload = () => { $('imgPreview').src = r.result; $('imgPreview').classList.remove('hidden'); };
+      r.readAsDataURL(f);
+    });
+
+    $('adminUploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = $('upFile').files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('title', $('upTitle').value.trim() || file.name);
+      fd.append('category', $('upCat').value);
+      fd.append('tags', $('upTags').value);
+      fd.append('description', $('upDesc').value.trim());
+      fd.append('file', file);
+      const img = $('upImg').files[0];
+      if (img) fd.append('image', img);
+
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${getToken()}` },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return toast(data.error || '업로드 실패');
+      $('adminUploadForm').reset();
+      $('imgPreview').classList.add('hidden');
+      toast('파일/이미지가 업로드되었습니다.');
+      loadAdminItems();
+    });
+
+    async function loadAdminItems() {
+      const res = await fetch('/api/items?category=전체');
+      const data = await res.json();
+      const items = data.items || [];
+      $('adminList').innerHTML = items.length ? items.map((it) => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            ${it.image_key ? `<img src="/api/image/${it.id}" class="w-12 h-16 object-cover rounded border border-gray-200 shrink-0" />` : `<div class="w-12 h-16 rounded bg-gray-100 flex items-center justify-center text-[10px] text-gray-500 shrink-0">${it.category}</div>`}
+            <div class="min-w-0">
+              <div class="font-bold truncate">${it.title}</div>
+              <div class="text-[11px] text-gray-500 truncate">${it.file_name} · ${fmtBytes(it.size_bytes)} · DL ${it.downloads}</div>
+            </div>
+          </div>
+          <button onclick="deleteAdminItem(${it.id})" class="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-600 font-bold hover:bg-rose-50 shrink-0">삭제</button>
+        </div>
+      `).join('') : `<div class="py-10 text-center text-gray-400">D1에 등록된 자료가 없습니다. (Cloudflare D1/R2 바인딩 확인)</div>`;
+    }
+
+    async function deleteAdminItem(id) {
+      const res = await fetch(`/api/items/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+      if (!res.ok) return toast('삭제 실패');
+      toast('삭제되었습니다.');
+      loadAdminItems();
+    }
+
+    $('refreshBtn').addEventListener('click', loadAdminItems);
+    lucide.createIcons();
+    verifySession();
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>토렌트 대장 - 미디어 인덱스 포털 (D1 + R2 / 로컬 자동 전환)</title>
+  <title>토렌트 대장 - 미디어 인덱스 포털</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -15,17 +15,14 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- Top Utility & Logo Bar -->
   <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
     <div class="max-w-[1360px] mx-auto px-3 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Left Contact Chip -->
       <div class="px-3.5 py-2 rounded-lg bg-gray-100 border border-gray-200 text-xs text-gray-600 flex items-center gap-2">
         <i data-lucide="send" class="w-3.5 h-3.5 text-sky-500"></i>
         <span>공지·문의 채널:</span>
         <strong class="text-gray-800">@torrent_daejang</strong>
       </div>
 
-      <!-- Center Brand -->
       <button id="logoBtn" class="flex items-center gap-2.5 text-left group">
         <div class="w-10 h-10 rounded-xl bg-amber-400 border-2 border-gray-900 flex items-center justify-center shadow-sm">
           <i data-lucide="magnet" class="w-5 h-5 text-gray-900"></i>
@@ -39,31 +36,33 @@
         </div>
       </button>
 
-      <!-- Right Search Box -->
-      <form id="searchForm" class="flex items-center bg-white border-2 border-gray-800 rounded-lg overflow-hidden w-full sm:w-auto">
-        <select id="searchScope" class="px-2.5 py-2 text-xs font-semibold bg-gray-50 border-r border-gray-300 outline-none">
-          <option value="all">통합검색</option>
-          <option value="영화">영화</option>
-          <option value="드라마">드라마</option>
-          <option value="시리즈">시리즈</option>
-          <option value="애니">애니</option>
-          <option value="유틸">영상·유틸</option>
-        </select>
-        <input id="searchInput" type="text" placeholder="검색어를 입력하세요" class="px-3 py-2 text-xs w-full sm:w-52 outline-none" />
-        <button type="submit" class="px-3 py-2 text-gray-700 hover:bg-gray-100">
-          <i data-lucide="search" class="w-4 h-4"></i>
-        </button>
-      </form>
+      <div class="flex items-center gap-2 flex-wrap">
+        <form id="searchForm" class="flex items-center bg-white border-2 border-gray-800 rounded-lg overflow-hidden">
+          <select id="searchScope" class="px-2.5 py-2 text-xs font-semibold bg-gray-50 border-r border-gray-300 outline-none">
+            <option value="all">통합검색</option>
+            <option value="영화">영화</option>
+            <option value="드라마">드라마</option>
+            <option value="시리즈">시리즈</option>
+            <option value="애니">애니</option>
+            <option value="유틸">영상·유틸</option>
+          </select>
+          <input id="searchInput" type="text" placeholder="검색어를 입력하세요" class="px-3 py-2 text-xs w-40 sm:w-52 outline-none" />
+          <button type="submit" class="px-3 py-2 text-gray-700 hover:bg-gray-100">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+        </form>
+        <a href="/admin" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="shield" class="w-3.5 h-3.5 text-amber-400"></i> 관리자(admin32)
+        </a>
+      </div>
     </div>
 
-    <!-- Category Nav Bar -->
     <nav id="categoryNav" class="bg-white border-t border-gray-200">
       <div class="max-w-[1360px] mx-auto px-3 flex items-center gap-1 overflow-x-auto no-scrollbar text-[13px] font-bold"></div>
     </nav>
   </header>
 
   <main class="flex-1 max-w-[1360px] w-full mx-auto px-3 py-4 space-y-4">
-    <!-- Clean Sponsor / Partner Banner Grid -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
       <div class="rounded-lg bg-gradient-to-r from-slate-900 to-slate-700 text-white p-3.5 flex items-center justify-between border border-slate-800">
         <div>
@@ -85,17 +84,15 @@
 
       <div class="rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 p-3.5 flex items-center justify-between border border-amber-600">
         <div>
-          <div class="text-[10px] uppercase tracking-wider font-extrabold">Community</div>
-          <div class="text-base font-black">자료 등록 &amp; 미러 업로드</div>
-          <div class="text-[11px] font-semibold">클라우드 연결 시 R2에 즉시 저장</div>
+          <div class="text-[10px] uppercase tracking-wider font-extrabold">Admin Portal</div>
+          <div class="text-base font-black">관리자 전용 업로드</div>
+          <div class="text-[11px] font-semibold">admin32 로그인 후 파일·이미지 등록</div>
         </div>
-        <button id="openUploadBtn" class="px-2.5 py-1.5 rounded bg-slate-950 text-white text-[11px] font-bold">+ 자료 등록</button>
+        <a href="/admin" class="px-2.5 py-1.5 rounded bg-slate-950 text-white text-[11px] font-bold">관리자 이동</a>
       </div>
     </section>
 
-    <!-- 3-Column Portal Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <!-- Left Sidebar: TOP 20 -->
       <aside class="lg:col-span-2 bg-white border border-gray-200 rounded-lg overflow-hidden">
         <div class="px-3 py-2.5 border-b border-gray-200 flex items-center justify-between">
           <h2 class="text-xs font-black text-rose-600">최신 자료 TOP 20</h2>
@@ -104,7 +101,6 @@
         <ol id="top20List" class="divide-y divide-gray-100 text-[11px]"></ol>
       </aside>
 
-      <!-- Center Column -->
       <section class="lg:col-span-7 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button data-cat="시리즈" class="cat-jump rounded-lg overflow-hidden bg-gradient-to-r from-zinc-950 via-red-950 to-red-700 text-white px-4 py-3 flex items-center justify-between border border-red-900/40">
@@ -147,7 +143,6 @@
         </div>
       </section>
 
-      <!-- Right Sidebar -->
       <aside class="lg:col-span-3 space-y-4">
         <div class="bg-white border border-gray-200 rounded-lg p-3 space-y-2">
           <div class="text-xs font-black text-gray-800">저장소 현황</div>
@@ -187,10 +182,9 @@
   </main>
 
   <footer class="bg-white border-t border-gray-200 py-4 mt-8 text-center text-xs text-gray-500">
-    © 2026 토렌트 대장 · Cloudflare D1 + R2 연동 및 IndexedDB 자동 폴백 지원
+    © 2026 토렌트 대장 · 관리자 페이지: <a href="/admin" class="underline font-bold text-gray-700">/admin (admin32)</a>
   </footer>
 
-  <!-- Detail Modal -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
     <div class="bg-white rounded-xl max-w-md w-full overflow-hidden shadow-2xl border border-gray-200">
       <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
@@ -208,64 +202,23 @@
           <div class="p-2 rounded bg-gray-100"><div id="modalDate" class="font-bold text-sky-600"></div><div class="text-gray-500">등록일</div></div>
         </div>
         <p id="modalDesc" class="text-gray-600"></p>
-        <div class="flex gap-2">
-          <button id="modalDownloadBtn" class="flex-1 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="download" class="w-4 h-4"></i> 다운로드
-          </button>
-          <button id="modalDeleteBtn" class="px-4 py-2.5 rounded-lg border border-rose-300 text-rose-600 font-bold hover:bg-rose-50">삭제</button>
-        </div>
+        <button id="modalDownloadBtn" class="w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i> 다운로드
+        </button>
       </div>
     </div>
   </div>
-
-  <!-- Upload Modal -->
-  <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
-    <div class="bg-white rounded-xl max-w-md w-full overflow-hidden shadow-2xl border border-gray-200">
-      <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
-        <h3 class="font-bold text-sm">새 자료 &amp; 표지 이미지 등록</h3>
-        <button id="closeUploadBtn" class="p-1 text-gray-500"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <form id="uploadForm" class="p-4 space-y-3 text-xs">
-        <input id="upTitle" type="text" required placeholder="제목" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
-        <div class="grid grid-cols-2 gap-2">
-          <select id="upCat" class="px-3 py-2 rounded-lg border border-gray-300 outline-none">
-            <option>영화</option><option>드라마</option><option>시리즈</option><option>애니</option><option>영상·유틸</option>
-          </select>
-          <input id="upTags" type="text" placeholder="태그 (쉼표 구분)" class="px-3 py-2 rounded-lg border border-gray-300 outline-none" />
-        </div>
-        <input id="upFile" type="file" required class="w-full rounded-lg border border-gray-300 p-1.5" />
-        <input id="upImg" type="file" accept="image/*" class="w-full rounded-lg border border-gray-300 p-1.5" />
-        <textarea id="upDesc" rows="2" placeholder="설명" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none resize-none"></textarea>
-        <div class="flex justify-end gap-2">
-          <button type="button" id="cancelUploadBtn" class="px-3 py-2 rounded-lg border border-gray-300">취소</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-600 text-white font-bold">등록</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-gray-900 text-white text-xs font-semibold shadow-xl"></div>
 
   <script>
     const CATEGORIES = ['전체', '영화', '시리즈', '드라마', '예능', '영상·유틸', '애니', '게임', '음악', '가이드'];
-    const DB_NAME = 'TorrentDaejangPortalDB';
     let mode = 'cloud';
-    let localDb = null;
+    let state = { category: '전체', scope: 'all', q: '', sort: 'latest', items: [], selected: null };
+    const $ = (id) => document.getElementById(id);
 
-    function svgPoster(title, sub, c1, c2) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-        <rect width="300" height="400" fill="url(#g)"/>
-        <rect x="18" y="18" width="264" height="364" rx="10" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
-        <text x="150" y="185" text-anchor="middle" fill="#fff" font-size="24" font-weight="900" font-family="sans-serif">${escapeXml(title)}</text>
-        <text x="150" y="222" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="13" font-family="sans-serif">${escapeXml(sub)}</text>
-      </svg>`;
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    }
-
-    function escapeXml(s) {
-      return String(s || '').replace(/[<>&'"]/g, (m) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[m]));
-    }
+    const escapeXml = (s) => String(s || '').replace(/[<>&'"]/g, (m) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[m]));
+    const svgPoster = (title, sub, c1, c2) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="300" height="400" fill="url(#g)"/><text x="150" y="185" text-anchor="middle" fill="#fff" font-size="24" font-weight="900" font-family="sans-serif">${escapeXml(title)}</text><text x="150" y="222" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="13" font-family="sans-serif">${escapeXml(sub)}</text></svg>`
+    );
 
     const fmtBytes = (b = 0) => {
       if (!b) return '0 B';
@@ -277,96 +230,36 @@
     const SAMPLE_ITEMS = [
       { id: 101, title: '부활남 (2026)', file_name: 'revival_2026_4k.mkv', category: '영화', size_bytes: 4509715660, downloads: 980, created_at: '2026-12-27', description: '4K HDR 샘플 영화 패키지', isSample: true, img: svgPoster('부활남', '2026 · 4K', '#7f1d1d', '#111827') },
       { id: 102, title: '레지던트 이블 리부트', file_name: 're_reboot_uhd.mkv', category: '영화', size_bytes: 7301444403, downloads: 860, created_at: '2026-12-27', description: '액션 스릴러 아카이브', isSample: true, img: svgPoster('레지던트', 'ACTION · UHD', '#1e3a8a', '#0f172a') },
-      { id: 103, title: '인턴 디렉터스 컷', file_name: 'intern_dc.mkv', category: '영화', size_bytes: 4187593113, downloads: 740, created_at: '2026-12-26', description: '코미디 드라마 샘플', isSample: true, img: svgPoster('인턴', 'DRAMA · FHD', '#065f46', '#111827') },
-      { id: 104, title: 'HOPE 2160p', file_name: 'hope_2160p.mkv', category: '영화', size_bytes: 13314398617, downloads: 910, created_at: '2026-12-26', description: '고화질 마스터링 샘플', isSample: true, img: svgPoster('HOPE', '2160p · HDR', '#4c1d95', '#09090b') },
-      { id: 105, title: '경주기행 스페셜', file_name: 'gyeongju_4k.mp4', category: '영화', size_bytes: 5476083302, downloads: 620, created_at: '2026-12-25', description: '여행 다큐멘터리 샘플', isSample: true, img: svgPoster('경주기행', 'TRAVEL · 4K', '#9a3412', '#1c1917') },
-      { id: 106, title: '뜨거운 안녕 E01-E16', file_name: 'hot_bye_pack.zip', category: '드라마', size_bytes: 9341566156, downloads: 950, created_at: '2026-12-27', description: '완결 드라마 모음', isSample: true, img: svgPoster('뜨거운 안녕', 'DRAMA · E16', '#0369a1', '#1e293b') },
-      { id: 107, title: '보스의 취향 시즌1', file_name: 'boss_taste_s01.zip', category: '드라마', size_bytes: 5905580032, downloads: 790, created_at: '2026-12-26', description: '로맨스 코미디 시리즈', isSample: true, img: svgPoster('보스의 취향', 'SERIES · S01', '#be185d', '#1f2937') },
-      { id: 108, title: '네온 시티 시리즈 S02', file_name: 'neon_city_s02.zip', category: '시리즈', size_bytes: 15032385536, downloads: 890, created_at: '2026-12-27', description: 'SF 시리즈 전편', isSample: true, img: svgPoster('NEON CITY', 'SEASON 02', '#0e7490', '#09090b') },
-      { id: 109, title: '애니메이션 팩 2026.12', file_name: 'anime_2026_12.zip', category: '애니', size_bytes: 9985798963, downloads: 770, created_at: '2026-12-26', description: '애니메이션 샘플 모음', isSample: true, img: svgPoster('ANIME PACK', '2026.12', '#4338ca', '#0f172a') },
-      { id: 110, title: '미디어 인코더 툴킷', file_name: 'encoder_toolkit.zip', category: '영상·유틸', size_bytes: 440401920, downloads: 540, created_at: '2026-12-25', description: '자막·컨테이너 유틸리티', isSample: true, img: svgPoster('TOOLKIT', 'UTILITY', '#047857', '#0f172a') },
+      { id: 103, title: '뜨거운 안녕 E01-E16', file_name: 'hot_bye_pack.zip', category: '드라마', size_bytes: 9341566156, downloads: 950, created_at: '2026-12-27', description: '완결 드라마 모음', isSample: true, img: svgPoster('뜨거운 안녕', 'DRAMA · E16', '#0369a1', '#1e293b') },
+      { id: 104, title: '네온 시티 시리즈 S02', file_name: 'neon_city_s02.zip', category: '시리즈', size_bytes: 15032385536, downloads: 890, created_at: '2026-12-27', description: 'SF 시리즈 전편', isSample: true, img: svgPoster('NEON CITY', 'SEASON 02', '#0e7490', '#09090b') },
     ];
 
-    let state = { category: '전체', scope: 'all', q: '', sort: 'latest', items: [], selected: null };
-    const $ = (id) => document.getElementById(id);
-
-    function toast(msg) {
-      const el = $('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add('hidden'), 2300);
-    }
-
-    function openLocalDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function detectMode() {
+    async function loadItems() {
       try {
-        const res = await fetch('/api/items?category=전체');
-        if (!res.ok) throw new Error('no api');
+        const params = new URLSearchParams({ category: state.category, scope: state.scope, q: state.q, sort: state.sort });
+        const res = await fetch(`/api/items?${params}`);
         const data = await res.json();
         if (data.mode === 'cloud') {
           mode = 'cloud';
           $('modeBadge').textContent = 'D1 + R2';
           $('modeBadge').className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700';
-          $('modeDesc').textContent = 'Cloudflare D1 DB 및 R2 스토리지 연결됨';
-          return;
+          $('modeDesc').textContent = 'Cloudflare D1 DB 및 R2 연결됨';
+          const cloudItems = (data.items || []).map((it) => ({
+            ...it,
+            img: it.image_key ? `/api/image/${it.id}` : svgPoster(it.title.slice(0, 8), it.category, '#0369a1', '#0f172a'),
+          }));
+          state.items = cloudItems.length ? cloudItems : SAMPLE_ITEMS;
+          const st = data.stats || { count: 0, total_bytes: 0, total_downloads: 0 };
+          $('statCount').textContent = st.count;
+          $('statSize').textContent = fmtBytes(st.total_bytes);
+          $('statDownloads').textContent = st.total_downloads;
+          return renderAll();
         }
       } catch (_) {}
       mode = 'local';
-      localDb = await openLocalDB();
-      $('modeBadge').textContent = 'LOCAL DB';
-      $('modeBadge').className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
-      $('modeDesc').textContent = '바인딩 전이므로 브라우저 IndexedDB 자동 전환';
-    }
-
-    async function loadItems() {
-      if (mode === 'cloud') {
-        const params = new URLSearchParams({ category: state.category, scope: state.scope, q: state.q, sort: state.sort });
-        const res = await fetch(`/api/items?${params}`);
-        const data = await res.json();
-        const cloudItems = (data.items || []).map((it) => ({
-          ...it,
-          img: it.image_key ? `/api/image/${it.id}` : svgPoster(it.title.slice(0, 8), it.category, '#0369a1', '#0f172a'),
-        }));
-        state.items = cloudItems.length ? cloudItems : SAMPLE_ITEMS;
-        const st = data.stats || { count: 0, total_bytes: 0, total_downloads: 0 };
-        $('statCount').textContent = st.count;
-        $('statSize').textContent = fmtBytes(st.total_bytes);
-        $('statDownloads').textContent = st.total_downloads;
-      } else {
-        const tx = localDb.transaction('files', 'readonly');
-        const localItems = await new Promise((r) => {
-          const req = tx.objectStore('files').getAll();
-          req.onsuccess = () => r(req.result || []);
-        });
-        const merged = [...localItems, ...SAMPLE_ITEMS];
-        const q = state.q.trim().toLowerCase();
-        state.items = merged
-          .filter((it) => {
-            const catOk = state.category === '전체' || it.category === state.category;
-            const scopeOk = state.scope === 'all' || String(it.category || '').includes(state.scope);
-            const qOk = !q || `${it.title} ${it.file_name} ${it.category} ${it.description || ''}`.toLowerCase().includes(q);
-            return catOk && scopeOk && qOk;
-          })
-          .sort((a, b) =>
-            state.sort === 'popular' ? b.downloads - a.downloads :
-            state.sort === 'size' ? b.size_bytes - a.size_bytes : b.id - a.id
-          );
-        $('statCount').textContent = localItems.length;
-        $('statSize').textContent = fmtBytes(localItems.reduce((s, x) => s + (x.size_bytes || 0), 0));
-        $('statDownloads').textContent = localItems.reduce((s, x) => s + (x.downloads || 0), 0);
-      }
+      $('modeBadge').textContent = 'SAMPLE';
+      $('modeDesc').textContent = 'D1/R2 바인딩 전 샘플 표시 중';
+      state.items = SAMPLE_ITEMS;
       renderAll();
     }
 
@@ -396,29 +289,16 @@
       const sorted = [...state.items].sort((a, b) => b.downloads - a.downloads);
       $('top20List').innerHTML = Array.from({ length: 20 }, (_, i) => {
         const it = sorted[i % sorted.length] || SAMPLE_ITEMS[0];
-        return `
-          <li data-id="${it.id}" class="item-open px-2.5 py-1.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50">
-            <span class="w-4 h-4 rounded bg-gray-100 text-gray-600 font-bold flex items-center justify-center shrink-0">${i + 1}</span>
-            <span class="truncate flex-1 text-gray-700">${it.title}</span>
-          </li>
-        `;
+        return `<li data-id="${it.id}" class="item-open px-2.5 py-1.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50"><span class="w-4 h-4 rounded bg-gray-100 text-gray-600 font-bold flex items-center justify-center shrink-0">${i + 1}</span><span class="truncate flex-1 text-gray-700">${it.title}</span></li>`;
       }).join('');
 
-      const series = state.items.filter((x) => x.category === '시리즈' || x.category === '드라마').slice(0, 5);
-      $('rightTopSeries').innerHTML = series.map((it, i) => `
-        <li data-id="${it.id}" class="item-open px-3 py-1.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-50">
-          <span class="truncate"><strong class="text-sky-600 mr-1">${i + 1}</strong>${it.title}</span>
-          <span class="text-[10px] text-gray-400 shrink-0">${String(it.created_at || '').slice(5)}</span>
-        </li>
-      `).join('');
+      $('rightTopSeries').innerHTML = state.items.filter((x) => x.category === '시리즈' || x.category === '드라마').slice(0, 5).map((it, i) => (
+        `<li data-id="${it.id}" class="item-open px-3 py-1.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-50"><span class="truncate"><strong class="text-sky-600 mr-1">${i + 1}</strong>${it.title}</span><span class="text-[10px] text-gray-400">${String(it.created_at || '').slice(5)}</span></li>`
+      )).join('');
 
-      const util = state.items.filter((x) => x.category === '애니' || x.category === '영상·유틸' || x.category === '영화').slice(0, 5);
-      $('rightTopUtil').innerHTML = util.map((it, i) => `
-        <li data-id="${it.id}" class="item-open px-3 py-1.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-50">
-          <span class="truncate"><strong class="text-amber-600 mr-1">${i + 1}</strong>${it.title}</span>
-          <span class="text-[10px] text-gray-400 shrink-0">${String(it.created_at || '').slice(5)}</span>
-        </li>
-      `).join('');
+      $('rightTopUtil').innerHTML = state.items.filter((x) => x.category === '애니' || x.category === '영상·유틸' || x.category === '영화').slice(0, 5).map((it, i) => (
+        `<li data-id="${it.id}" class="item-open px-3 py-1.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-50"><span class="truncate"><strong class="text-amber-600 mr-1">${i + 1}</strong>${it.title}</span><span class="text-[10px] text-gray-400">${String(it.created_at || '').slice(5)}</span></li>`
+      )).join('');
 
       $('boardTitle').textContent = state.category === '전체' ? '전체 인덱스 목록' : `${state.category} 목록`;
       $('boardCount').textContent = `${state.items.length}건`;
@@ -433,26 +313,21 @@
             <span class="text-emerald-600 font-semibold">DL ${it.downloads}</span>
           </div>
         </div>
-      `).join('') || `<div class="py-8 text-center text-gray-400">일치하는 항목이 없습니다.</div>`;
+      `).join('');
 
-      document.querySelectorAll('.item-open').forEach((el) => el.addEventListener('click', () => openDetail(Number(el.dataset.id))));
-    }
-
-    function openDetail(id) {
-      const it = state.items.find((x) => x.id === id);
-      if (!it) return;
-      state.selected = it;
-      $('modalCat').textContent = it.category;
-      $('modalTitle').textContent = it.title;
-      $('modalImg').src = it.img;
-      $('modalSize').textContent = fmtBytes(it.size_bytes);
-      $('modalDl').textContent = it.downloads;
-      $('modalDate').textContent = it.created_at || '-';
-      $('modalDesc').textContent = it.description || it.file_name;
-      $('modalDeleteBtn').classList.toggle('hidden', Boolean(it.isSample));
-      $('detailModal').classList.remove('hidden');
-      $('detailModal').classList.add('flex');
-      lucide.createIcons();
+      document.querySelectorAll('.item-open').forEach((el) => el.addEventListener('click', () => {
+        const it = state.items.find((x) => x.id === Number(el.dataset.id));
+        if (!it) return;
+        state.selected = it;
+        $('modalCat').textContent = it.category;
+        $('modalTitle').textContent = it.title;
+        $('modalImg').src = it.img;
+        $('modalSize').textContent = fmtBytes(it.size_bytes);
+        $('modalDl').textContent = it.downloads;
+        $('modalDate').textContent = it.created_at || '-';
+        $('modalDesc').textContent = it.description || it.file_name;
+        $('detailModal').classList.remove('hidden'); $('detailModal').classList.add('flex');
+      }));
     }
 
     function renderAll() {
@@ -472,104 +347,23 @@
       b.className = 'sort-btn px-2 py-1 rounded bg-sky-600 text-white font-bold';
       loadItems();
     }));
-
     $('closeModalBtn').addEventListener('click', () => { $('detailModal').classList.add('hidden'); $('detailModal').classList.remove('flex'); });
-    $('modalDownloadBtn').addEventListener('click', async () => {
+    $('modalDownloadBtn').addEventListener('click', () => {
       const it = state.selected;
       if (!it) return;
       if (mode === 'cloud' && !it.isSample) {
         window.open(`/api/download/${it.id}`, '_blank');
         setTimeout(loadItems, 600);
-        return;
-      }
-      if (it.blob) {
-        const url = URL.createObjectURL(it.blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = it.file_name || `${it.title}.bin`; a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        const tx = localDb.transaction('files', 'readwrite');
-        const store = tx.objectStore('files');
-        it.downloads = (it.downloads || 0) + 1;
-        store.put(it);
-        tx.oncomplete = loadItems;
       } else {
-        const blob = new Blob([`${it.title} (${it.category}) 샘플 파일
+        const blob = new Blob([`${it.title} 샘플 파일
 `], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `${it.title}.txt`; a.click();
+        const a = document.createElement('a'); a.href = url; a.download = `${it.title}.txt`; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        it.downloads += 1;
-        renderLists();
       }
-      $('modalDl').textContent = it.downloads;
-      toast('다운로드를 시작했습니다.');
     });
 
-    $('modalDeleteBtn').addEventListener('click', async () => {
-      const it = state.selected;
-      if (!it || it.isSample) return;
-      if (mode === 'cloud') {
-        await fetch(`/api/items/${it.id}`, { method: 'DELETE' });
-      } else {
-        const tx = localDb.transaction('files', 'readwrite');
-        tx.objectStore('files').delete(it.id);
-        await new Promise((r) => { tx.oncomplete = r; });
-      }
-      $('detailModal').classList.add('hidden'); $('detailModal').classList.remove('flex');
-      toast('삭제되었습니다.');
-      loadItems();
-    });
-
-    const openUp = () => { $('uploadModal').classList.remove('hidden'); $('uploadModal').classList.add('flex'); };
-    const closeUp = () => { $('uploadModal').classList.add('hidden'); $('uploadModal').classList.remove('flex'); };
-    $('openUploadBtn').addEventListener('click', openUp);
-    $('closeUploadBtn').addEventListener('click', closeUp);
-    $('cancelUploadBtn').addEventListener('click', closeUp);
-
-    $('uploadForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const file = $('upFile').files[0];
-      if (!file) return;
-      const imgFile = $('upImg').files[0];
-      const title = $('upTitle').value.trim() || file.name;
-      const category = $('upCat').value;
-      const description = $('upDesc').value.trim();
-
-      if (mode === 'cloud') {
-        const fd = new FormData();
-        fd.append('title', title); fd.append('category', category); fd.append('tags', $('upTags').value);
-        fd.append('description', description); fd.append('file', file);
-        if (imgFile) fd.append('image', imgFile);
-        const res = await fetch('/api/upload', { method: 'POST', body: fd });
-        if (!res.ok) return toast('업로드 실패');
-      } else {
-        let img = svgPoster(title.slice(0, 8), category, '#0284c7', '#0f172a');
-        if (imgFile) {
-          img = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(imgFile); });
-        }
-        const tx = localDb.transaction('files', 'readwrite');
-        tx.objectStore('files').put({
-          id: Date.now(),
-          title,
-          file_name: file.name,
-          category,
-          description: description || file.name,
-          size_bytes: file.size,
-          downloads: 0,
-          created_at: new Date().toISOString().slice(0, 10),
-          img,
-          blob: file,
-        });
-        await new Promise((r) => { tx.oncomplete = r; });
-      }
-      $('uploadForm').reset();
-      closeUp();
-      toast('자료가 등록되었습니다.');
-      loadItems();
-    });
-
-    detectMode().then(loadItems);
+    loadItems();
   </script>
 </body>
 </html>
