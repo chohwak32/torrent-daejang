@@ -32,7 +32,7 @@ export default {
       if (url.pathname === '/api/health' && request.method === 'GET') {
         return json({
           ok: true,
-          version: 'v12',
+          version: 'v17',
           cloudBindings: hasCloudBindings,
           bindings: { db: hasDB, bucket: hasBucket },
           adminId,

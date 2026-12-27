@@ -12,6 +12,19 @@
     .poster-card { aspect-ratio: 3 / 4; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #coupangSlot iframe,
+    #coupangSlot img,
+    #coupangSlot > a {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      object-fit: cover;
+      border: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -30,7 +43,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <span class="text-[11px] font-bold text-gray-500 leading-none">구글검색 토렌트대장</span>
-            <span id="modeBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700">CHECKING</span>
+            
           </div>
           <div class="text-2xl font-black tracking-tight text-gray-900 leading-tight">토렌트 대장</div>
         </div>
@@ -52,7 +65,7 @@
           </button>
         </form>
         <a href="/admin" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
-          <i data-lucide="shield" class="w-3.5 h-3.5 text-amber-400"></i> 관리자(admin32)
+          <i data-lucide="shield" class="w-3.5 h-3.5 text-amber-400"></i> 관리자로그인
         </a>
       </div>
     </div>
@@ -73,13 +86,16 @@
         <span class="px-2 py-1 rounded bg-white/15 text-[11px] font-bold">GUIDE</span>
       </div>
 
-      <div class="rounded-lg bg-gradient-to-r from-indigo-700 to-blue-600 text-white p-3.5 flex items-center justify-between border border-indigo-800">
-        <div>
-          <div class="text-[10px] uppercase tracking-wider text-cyan-200 font-bold">Cloud Storage</div>
-          <div class="text-base font-black">D1 DB + R2 파일 저장소</div>
-          <div id="modeDesc" class="text-[11px] text-indigo-100">연결 상태 확인 중...</div>
+      <div id="coupangTopBanner" class="rounded-lg bg-white border border-amber-300 p-3 flex flex-col justify-center gap-1.5 overflow-hidden">
+        <div class="flex items-center justify-between text-[10px] text-gray-500">
+          <span class="font-bold text-amber-700">쿠팡파트너스 광고 영역</span>
+          <span>AD · 추천 상품</span>
         </div>
-        <span class="px-2 py-1 rounded bg-emerald-400 text-slate-950 text-[11px] font-black">SYNC</span>
+        <div id="coupangSlot" class="h-[68px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-1 text-[11px] text-gray-600 text-center overflow-hidden">
+          <a id="coupangLink" href="https://link.coupang.com/" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full flex items-center justify-center gap-2 font-bold text-amber-900 hover:text-amber-700 truncate">
+            <span>쿠팡파트너스 추천 상품 바로가기</span>
+          </a>
+        </div>
       </div>
 
       <div class="rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 p-3.5 flex items-center justify-between border border-amber-600">
@@ -102,6 +118,47 @@
       </aside>
 
       <section class="lg:col-span-7 space-y-4">
+        <div id="inlineViewer" class="hidden bg-white border-2 border-sky-600 rounded-lg overflow-hidden shadow-sm">
+          <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="viewerCat" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-400 text-slate-950 shrink-0"></span>
+              <h3 id="viewerTitle" class="font-black text-sm truncate"></h3>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="viewerDownloadBtn" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> 다운로드
+              </button>
+              <button id="closeViewerBtn" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i> 닫기
+              </button>
+            </div>
+          </div>
+          <div class="p-4 space-y-3 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+              <div class="md:col-span-4">
+                <img id="viewerImg" src="" alt="" class="w-full h-56 object-cover rounded-lg bg-slate-900 border border-gray-200" />
+              </div>
+              <div class="md:col-span-8 space-y-3">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="p-2.5 rounded-lg bg-gray-100"><div id="viewerSize" class="font-bold text-gray-900"></div><div class="text-gray-500">용량</div></div>
+                  <div class="p-2.5 rounded-lg bg-gray-100"><div id="viewerDl" class="font-bold text-emerald-600"></div><div class="text-gray-500">다운로드</div></div>
+                  <div class="p-2.5 rounded-lg bg-gray-100"><div id="viewerDate" class="font-bold text-sky-600"></div><div class="text-gray-500">등록일</div></div>
+                </div>
+                <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 space-y-1">
+                  <div class="font-bold text-gray-800">파일명: <span id="viewerFileName" class="font-normal text-gray-600"></span></div>
+                  <p id="viewerDesc" class="text-gray-600 leading-relaxed"></p>
+                </div>
+                <div id="viewerFrameWrap" class="hidden rounded-lg border border-gray-200 overflow-hidden bg-slate-50">
+                  <div class="px-3 py-1.5 bg-gray-100 border-b border-gray-200 text-[11px] font-bold text-gray-700 flex items-center justify-between">
+                    <span>내부 프레임 미리보기</span>
+                    <span id="viewerPreviewNote" class="text-[10px] text-gray-500"></span>
+                  </div>
+                  <iframe id="viewerFrame" src="about:blank" class="w-full h-80 bg-white border-0"></iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button data-cat="시리즈" class="cat-jump rounded-lg overflow-hidden bg-gradient-to-r from-zinc-950 via-red-950 to-red-700 text-white px-4 py-3 flex items-center justify-between border border-red-900/40">
             <span class="text-xl font-black tracking-wider text-red-500">SERIES</span>
@@ -144,8 +201,11 @@
       </section>
 
       <aside class="lg:col-span-3 space-y-4">
-        <div class="bg-white border border-gray-200 rounded-lg p-3 space-y-2">
-          <div class="text-xs font-black text-gray-800">저장소 현황</div>
+        <div id="storageStatsCard" class="hidden bg-white border border-gray-200 rounded-lg p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-black text-gray-800">저장소 현황</div>
+            <span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">ADMIN</span>
+          </div>
           <div class="grid grid-cols-3 gap-1.5 text-center">
             <div class="p-2 rounded bg-gray-50 border border-gray-100">
               <div id="statCount" class="text-sm font-black text-sky-600">0</div>
@@ -185,29 +245,7 @@
     © 2026 토렌트 대장 · 관리자 페이지: <a href="/admin" class="underline font-bold text-gray-700">/admin (admin32)</a>
   </footer>
 
-  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
-    <div class="bg-white rounded-xl max-w-md w-full overflow-hidden shadow-2xl border border-gray-200">
-      <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="modalCat" class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-700 shrink-0"></span>
-          <h3 id="modalTitle" class="font-bold text-sm truncate"></h3>
-        </div>
-        <button id="closeModalBtn" class="p-1 text-gray-500 hover:text-gray-900"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="p-4 space-y-3 text-xs">
-        <img id="modalImg" src="" alt="" class="w-full h-48 object-cover rounded-lg bg-slate-900" />
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="p-2 rounded bg-gray-100"><div id="modalSize" class="font-bold"></div><div class="text-gray-500">용량</div></div>
-          <div class="p-2 rounded bg-gray-100"><div id="modalDl" class="font-bold text-emerald-600"></div><div class="text-gray-500">다운로드</div></div>
-          <div class="p-2 rounded bg-gray-100"><div id="modalDate" class="font-bold text-sky-600"></div><div class="text-gray-500">등록일</div></div>
-        </div>
-        <p id="modalDesc" class="text-gray-600"></p>
-        <button id="modalDownloadBtn" class="w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold flex items-center justify-center gap-1.5">
-          <i data-lucide="download" class="w-4 h-4"></i> 다운로드
-        </button>
-      </div>
-    </div>
-  </div>
+
 
   <script>
     const CATEGORIES = ['전체', '영화', '시리즈', '드라마', '예능', '영상·유틸', '애니', '게임', '음악', '가이드'];
@@ -241,24 +279,19 @@
         const data = await res.json();
         if (data.mode === 'cloud') {
           mode = 'cloud';
-          $('modeBadge').textContent = 'D1 + R2';
-          $('modeBadge').className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700';
-          $('modeDesc').textContent = 'Cloudflare D1 DB 및 R2 연결됨';
+          
           const cloudItems = (data.items || []).map((it) => ({
             ...it,
             img: it.image_key ? `/api/image/${it.id}` : svgPoster(it.title.slice(0, 8), it.category, '#0369a1', '#0f172a'),
           }));
           state.items = cloudItems.length ? cloudItems : SAMPLE_ITEMS;
           const st = data.stats || { count: 0, total_bytes: 0, total_downloads: 0 };
-          $('statCount').textContent = st.count;
-          $('statSize').textContent = fmtBytes(st.total_bytes);
-          $('statDownloads').textContent = st.total_downloads;
+          syncAdminStorageStats(st);
           return renderAll();
         }
       } catch (_) {}
       mode = 'local';
-      $('modeBadge').textContent = 'SAMPLE';
-      $('modeDesc').textContent = 'D1/R2 바인딩 전 샘플 표시 중';
+      
       state.items = SAMPLE_ITEMS;
       renderAll();
     }
@@ -318,15 +351,7 @@
       document.querySelectorAll('.item-open').forEach((el) => el.addEventListener('click', () => {
         const it = state.items.find((x) => x.id === Number(el.dataset.id));
         if (!it) return;
-        state.selected = it;
-        $('modalCat').textContent = it.category;
-        $('modalTitle').textContent = it.title;
-        $('modalImg').src = it.img;
-        $('modalSize').textContent = fmtBytes(it.size_bytes);
-        $('modalDl').textContent = it.downloads;
-        $('modalDate').textContent = it.created_at || '-';
-        $('modalDesc').textContent = it.description || it.file_name;
-        $('detailModal').classList.remove('hidden'); $('detailModal').classList.add('flex');
+        openInFrame(it);
       }));
     }
 
@@ -345,25 +370,138 @@
       state.sort = b.dataset.sort;
       document.querySelectorAll('.sort-btn').forEach((x) => x.className = 'sort-btn px-2 py-1 rounded bg-gray-100 text-gray-700 font-bold');
       b.className = 'sort-btn px-2 py-1 rounded bg-sky-600 text-white font-bold';
-      loadItems();
+      // 쿠팡파트너스 고정 링크(URL) 또는 iframe/script 코드를 현재 슬롯 크기에 맞게 적용
+    // 예) window.COUPANG_AD_URL = 'https://link.coupang.com/a/xxxxxx';
+    function fitCoupangSlot() {
+      const slot = $('coupangSlot');
+      if (!slot) return;
+      const w = slot.clientWidth || 360;
+      const h = slot.clientHeight || 68;
+      slot.querySelectorAll('iframe').forEach((frame) => {
+        frame.style.width = '100%';
+        frame.style.height = h + 'px';
+        frame.setAttribute('width', String(w));
+        frame.setAttribute('height', String(h));
+      });
+    }
+
+    function applyCoupangAd(value) {
+      const slot = $('coupangSlot');
+      if (!slot || !value) return;
+      const trimmed = String(value).trim();
+      slot.className = 'h-[68px] w-full flex items-center justify-center rounded overflow-hidden border border-amber-200 bg-amber-50';
+      if (/^https?:\/\//i.test(trimmed) && !trimmed.includes('<')) {
+        slot.innerHTML = `<a href="${escapeXml(trimmed)}" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full px-3 flex items-center justify-between gap-2 bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black text-xs hover:brightness-105"><span class="truncate">쿠팡파트너스 추천 상품 보기</span><span class="px-2 py-0.5 rounded bg-slate-950 text-white text-[10px] shrink-0">바로가기</span></a>`;
+        return;
+      }
+      slot.innerHTML = '';
+      const tpl = document.createElement('template');
+      tpl.innerHTML = trimmed;
+      slot.appendChild(tpl.content);
+      slot.querySelectorAll('script').forEach((oldScript) => {
+        const s = document.createElement('script');
+        Array.from(oldScript.attributes).forEach((attr) => s.setAttribute(attr.name, attr.value));
+        s.textContent = oldScript.textContent;
+        oldScript.replaceWith(s);
+      });
+      fitCoupangSlot();
+    }
+
+    const savedCoupangAd =
+      window.COUPANG_AD_URL ||
+      window.COUPANG_AD_HTML ||
+      localStorage.getItem('td_coupang_ad_url') ||
+      localStorage.getItem('td_coupang_ad_html') ||
+      '';
+    if (savedCoupangAd) applyCoupangAd(savedCoupangAd);
+    window.addEventListener('resize', fitCoupangSlot);
+
+        loadItems();
     }));
-    $('closeModalBtn').addEventListener('click', () => { $('detailModal').classList.add('hidden'); $('detailModal').classList.remove('flex'); });
-    $('modalDownloadBtn').addEventListener('click', () => {
-      const it = state.selected;
+    function openInFrame(it) {
+      state.selected = it;
+      $('viewerCat').textContent = it.category;
+      $('viewerTitle').textContent = it.title;
+      $('viewerImg').src = it.img;
+      $('viewerSize').textContent = fmtBytes(it.size_bytes);
+      $('viewerDl').textContent = it.downloads;
+      $('viewerDate').textContent = it.created_at || '-';
+      $('viewerFileName').textContent = it.file_name || '-';
+      $('viewerDesc').textContent = it.description || it.file_name;
+
+      const ext = String(it.file_name || '').split('.').pop().toLowerCase();
+      const previewable = ['txt', 'md', 'csv', 'json', 'log', 'pdf', 'html', 'htm', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'mp4', 'webm'].includes(ext);
+      if (mode === 'cloud' && !it.isSample && previewable) {
+        $('viewerFrameWrap').classList.remove('hidden');
+        $('viewerPreviewNote').textContent = ext.toUpperCase();
+        $('viewerFrame').src = `/api/download/${it.id}`;
+      } else if (it.isSample) {
+        $('viewerFrameWrap').classList.remove('hidden');
+        $('viewerPreviewNote').textContent = 'SAMPLE';
+        const doc = `<html><body style="font-family:sans-serif;padding:16px;color:#111827"><h3>${escapeXml(it.title)}</h3><p>파일명: ${escapeXml(it.file_name)}</p><p>${escapeXml(it.description || '')}</p></body></html>`;
+        $('viewerFrame').srcdoc = doc;
+      } else {
+        $('viewerFrameWrap').classList.add('hidden');
+        $('viewerFrame').removeAttribute('srcdoc');
+        $('viewerFrame').src = 'about:blank';
+      }
+
+      $('inlineViewer').classList.remove('hidden');
+      $('inlineViewer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      lucide.createIcons();
+    }
+
+    function triggerDownload(it) {
       if (!it) return;
       if (mode === 'cloud' && !it.isSample) {
-        window.open(`/api/download/${it.id}`, '_blank');
+        const a = document.createElement('a');
+        a.href = `/api/download/${it.id}`;
+        a.download = it.file_name || '';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
         setTimeout(loadItems, 600);
       } else {
-        const blob = new Blob([`${it.title} 샘플 파일
-`], { type: 'text/plain;charset=utf-8' });
+        const blob = new Blob([`${it.title} 샘플 파일\n`], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = `${it.title}.txt`; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
+    }
+
+    $('closeViewerBtn').addEventListener('click', () => {
+      $('inlineViewer').classList.add('hidden');
+      $('viewerFrame').removeAttribute('srcdoc');
+      $('viewerFrame').src = 'about:blank';
     });
+    $('viewerDownloadBtn').addEventListener('click', () => triggerDownload(state.selected));
+
+    async function syncAdminStorageStats(fallbackStats) {
+      const card = $('storageStatsCard');
+      if (!card) return;
+      const token = localStorage.getItem('td_admin_token') || '';
+      if (!token) {
+        card.classList.add('hidden');
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin/verify', { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) {
+          card.classList.add('hidden');
+          return;
+        }
+        const st = fallbackStats || { count: 0, total_bytes: 0, total_downloads: 0 };
+        $('statCount').textContent = st.count;
+        $('statSize').textContent = fmtBytes(st.total_bytes);
+        $('statDownloads').textContent = st.total_downloads;
+        card.classList.remove('hidden');
+      } catch (_) {
+        card.classList.add('hidden');
+      }
+    }
 
     loadItems();
+    syncAdminStorageStats();
   </script>
 </body>
 </html>
