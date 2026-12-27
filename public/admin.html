@@ -198,8 +198,16 @@
         headers: { Authorization: `Bearer ${getToken()}` },
         body: fd,
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) return toast(data.error || '업로드 실패');
+      const text = await res.text().catch(() => '');
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch (_) {}
+      if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          showLogin();
+        }
+        return toast(data.error || `업로드 실패 (HTTP ${res.status})`);
+      }
       $('adminUploadForm').reset();
       $('imgPreview').classList.add('hidden');
       toast('파일/이미지가 업로드되었습니다.');

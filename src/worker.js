@@ -21,14 +21,22 @@ export default {
         headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders },
       });
 
-    const hasCloudBindings = Boolean(env.DB && env.BUCKET);
+    const hasDB = Boolean(env.DB);
+    const hasBucket = Boolean(env.BUCKET);
+    const hasCloudBindings = hasDB && hasBucket;
     const adminId = String(env.ADMIN_ID || DEFAULT_ADMIN_ID);
     const adminPw = String(env.ADMIN_PASSWORD || DEFAULT_ADMIN_PW);
     const sessionSecret = String(env.ADMIN_SESSION_SECRET || 'torrent-daejang-secret-change-me');
 
     try {
       if (url.pathname === '/api/health' && request.method === 'GET') {
-        return json({ ok: true, version: 'v9', cloudBindings: hasCloudBindings, adminId });
+        return json({
+          ok: true,
+          version: 'v12',
+          cloudBindings: hasCloudBindings,
+          bindings: { db: hasDB, bucket: hasBucket },
+          adminId,
+        });
       }
 
       if (url.pathname === '/api/admin/login' && request.method === 'POST') {
@@ -49,7 +57,7 @@ export default {
       }
 
       if (url.pathname === '/api/items' && request.method === 'GET') {
-        if (!hasCloudBindings) {
+        if (!hasDB) {
           return json({
             mode: 'local-fallback',
             items: [],
@@ -91,22 +99,31 @@ export default {
           'SELECT COUNT(*) AS count, COALESCE(SUM(size_bytes), 0) AS total_bytes, COALESCE(SUM(downloads), 0) AS total_downloads FROM items'
         ).first();
 
-        return json({ mode: 'cloud', items: filtered, stats: statsRow });
+        return json({
+          mode: hasBucket ? 'cloud' : 'db-only',
+          items: filtered,
+          stats: statsRow,
+        });
       }
 
       if (url.pathname === '/api/upload' && request.method === 'POST') {
         const auth = await verifyRequestAdmin(request, adminId, sessionSecret);
         if (!auth.ok) {
-          return json({ error: '관리자(admin32) 로그인 후 업로드할 수 있습니다.' }, 401);
+          return json({ error: `인증 실패: ${auth.error} (다시 로그인해 주세요.)` }, 401);
         }
-        if (!hasCloudBindings) {
-          return json({ error: 'D1/R2 바인딩이 아직 연결되지 않았습니다.' }, 503);
+        if (!hasDB || !hasBucket) {
+          const missing = [!hasDB ? 'DB (D1)' : null, !hasBucket ? 'BUCKET (R2)' : null].filter(Boolean).join(', ');
+          return json({ error: `바인딩 누락: ${missing} 설정을 확인해 주세요.` }, 503);
         }
 
-        const form = await request.formData();
+        const form = await request.formData().catch(() => null);
+        if (!form) {
+          return json({ error: 'multipart/form-data 요청 파싱에 실패했습니다.' }, 400);
+        }
+
         const file = form.get('file');
         if (!file || typeof file.arrayBuffer !== 'function') {
-          return json({ error: 'file is required' }, 400);
+          return json({ error: '업로드할 파일(file)이 필요합니다.' }, 400);
         }
 
         const id = Date.now();
@@ -120,36 +137,53 @@ export default {
         const createdAt = new Date().toISOString().slice(0, 10);
 
         const r2Key = `files/${id}-${sanitizeName(file.name)}`;
-        await env.BUCKET.put(r2Key, await file.arrayBuffer(), {
-          httpMetadata: { contentType: file.type || 'application/octet-stream' },
-        });
+        try {
+          await env.BUCKET.put(r2Key, await file.arrayBuffer(), {
+            httpMetadata: { contentType: file.type || 'application/octet-stream' },
+          });
+        } catch (e) {
+          return json({ error: `R2 파일 저장 실패: ${e.message || e}` }, 500);
+        }
 
         let imageKey = '';
         const image = form.get('image');
         if (image && typeof image.arrayBuffer === 'function' && image.size > 0) {
           imageKey = `images/${id}-${sanitizeName(image.name)}`;
-          await env.BUCKET.put(imageKey, await image.arrayBuffer(), {
-            httpMetadata: { contentType: image.type || 'image/jpeg' },
-          });
+          try {
+            await env.BUCKET.put(imageKey, await image.arrayBuffer(), {
+              httpMetadata: { contentType: image.type || 'image/jpeg' },
+            });
+          } catch (e) {
+            return json({ error: `R2 이미지 저장 실패: ${e.message || e}` }, 500);
+          }
         }
 
-        await env.DB.prepare(
-          `INSERT INTO items (id, title, file_name, category, tags_json, description, size_bytes, downloads, image_key, r2_key, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`
-        )
-          .bind(
-            id,
-            title,
-            file.name,
-            category,
-            JSON.stringify(tags),
-            description,
-            file.size,
-            imageKey,
-            r2Key,
-            createdAt
+        try {
+          await env.DB.prepare(
+            `INSERT INTO items (id, title, file_name, category, tags_json, description, size_bytes, downloads, image_key, r2_key, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`
           )
-          .run();
+            .bind(
+              id,
+              title,
+              file.name,
+              category,
+              JSON.stringify(tags),
+              description,
+              file.size,
+              imageKey,
+              r2Key,
+              createdAt
+            )
+            .run();
+        } catch (e) {
+          // D1 저장 실패 시 R2에 올린 객체 정리 시도
+          await env.BUCKET.delete(r2Key).catch(() => {});
+          if (imageKey) await env.BUCKET.delete(imageKey).catch(() => {});
+          const msg = String(e.message || e);
+          const hint = msg.includes('no such table') ? ' (D1에 schema.sql 테이블이 아직 생성되지 않았습니다.)' : '';
+          return json({ error: `D1 저장 실패: ${msg}${hint}` }, 500);
+        }
 
         return json({ ok: true, id }, 201);
       }
@@ -177,7 +211,7 @@ export default {
 
       const imgMatch = url.pathname.match(/^\/api\/image\/(\d+)$/);
       if (imgMatch && request.method === 'GET') {
-        if (!hasCloudBindings) return new Response(null, { status: 404, headers: corsHeaders });
+        if (!hasDB || !hasBucket) return new Response(null, { status: 404, headers: corsHeaders });
         const id = Number(imgMatch[1]);
         const row = await env.DB.prepare('SELECT image_key FROM items WHERE id = ?').bind(id).first();
         if (!row || !row.image_key) return new Response(null, { status: 404, headers: corsHeaders });
@@ -197,7 +231,7 @@ export default {
         if (!auth.ok) {
           return json({ error: '관리자(admin32) 로그인 후 삭제할 수 있습니다.' }, 401);
         }
-        if (!hasCloudBindings) return json({ error: 'Cloud storage unavailable' }, 503);
+        if (!hasDB || !hasBucket) return json({ error: 'Cloud storage unavailable' }, 503);
         const id = Number(delMatch[1]);
         const row = await env.DB.prepare('SELECT r2_key, image_key FROM items WHERE id = ?').bind(id).first();
         if (!row) return json({ error: 'Not found' }, 404);
