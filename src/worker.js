@@ -28,7 +28,7 @@ export default {
 
     try {
       if (url.pathname === '/api/health' && request.method === 'GET') {
-        return json({ ok: true, cloudBindings: hasCloudBindings, adminId });
+        return json({ ok: true, version: 'v9', cloudBindings: hasCloudBindings, adminId });
       }
 
       if (url.pathname === '/api/admin/login' && request.method === 'POST') {
