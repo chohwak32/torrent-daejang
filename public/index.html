@@ -537,6 +537,7 @@
           card.classList.add('hidden');
           return;
         }
+        isVerifiedAdmin = true;
         const st = fallbackStats || { count: 0, total_bytes: 0, total_downloads: 0 };
         $('statCount').textContent = st.count;
         $('statSize').textContent = fmtBytes(st.total_bytes);
@@ -556,13 +557,8 @@
       loadItems();
     });
 
-    // ★ 여기 배열에 쿠팡파트너스 링크(또는 iframe/script 태그)만 넣으면 상단 3개 배너에 바로 적용됩니다.
-    const COUPANG_BANNERS = {
-      1: '', // 상단 배너 1
-      2: '', // 상단 배너 2
-      3: '', // 상단 배너 3
-      right: '', // 우측 사이드바 배너 (예: 'https://link.coupang.com/a/xxxxxx' 또는 '<iframe ...></iframe>')
-    };
+    let serverBanners = { '1': '', '2': '', '3': '', right: '' };
+    let isVerifiedAdmin = false;
 
     function fitCoupangSlot(slot) {
       if (!slot) return;
@@ -578,12 +574,22 @@
 
     function applyCoupangBanner(slotNum, value) {
       const slot = $('coupangSlot' + slotNum);
-      if (!slot || !value) return;
-      const trimmed = String(value).trim();
+      if (!slot) return;
       const isRight = String(slotNum) === 'right';
       const hClass = isRight ? 'h-[250px]' : 'h-[68px]';
       const label = isRight ? '우측 배너' : `배너 ${slotNum}`;
+      const trimmed = String(value || '').trim();
       slot.className = `coupang-slot ${hClass} w-full flex items-center justify-center rounded overflow-hidden border border-amber-200 bg-amber-50`;
+
+      if (!trimmed) {
+        if (isRight) {
+          slot.innerHTML = `<a href="https://link.coupang.com/" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full flex flex-col items-center justify-center gap-2 font-bold text-amber-900 hover:text-amber-700"><span>쿠팡파트너스 우측 배너</span><span class="text-[10px] font-normal text-gray-500">관리자 등록 대기 중</span></a>`;
+        } else {
+          slot.innerHTML = `<a href="https://link.coupang.com/" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full flex items-center justify-center gap-2 font-bold text-amber-900 hover:text-amber-700 truncate"><span>쿠팡파트너스 ${label}</span></a>`;
+        }
+        return;
+      }
+
       if (/^https?:\/\//i.test(trimmed) && !trimmed.includes('<')) {
         const isImg = /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(trimmed);
         if (isImg) {
@@ -595,6 +601,7 @@
         }
         return;
       }
+
       slot.innerHTML = '';
       const tpl = document.createElement('template');
       tpl.innerHTML = trimmed;
@@ -608,35 +615,48 @@
       fitCoupangSlot(slot);
     }
 
-    [1, 2, 3, 'right'].forEach((n) => {
-      const saved =
-        localStorage.getItem('td_coupang_ad_' + n) ||
-        COUPANG_BANNERS[n] ||
-        '';
-      if (saved) applyCoupangBanner(n, saved);
-    });
+    async function loadServerBanners() {
+      try {
+        const res = await fetch('/api/banners');
+        if (!res.ok) return;
+        const data = await res.json();
+        serverBanners = Object.assign({ '1': '', '2': '', '3': '', right: '' }, data.banners || {});
+      } catch (_) {}
+      ['1', '2', '3', 'right'].forEach((n) => applyCoupangBanner(n, serverBanners[n] || ''));
+    }
 
     window.addEventListener('resize', () => {
-      [1, 2, 3].forEach((n) => fitCoupangSlot($('coupangSlot' + n)));
+      ['1', '2', '3', 'right'].forEach((n) => fitCoupangSlot($('coupangSlot' + n)));
     });
 
     document.querySelectorAll('.ad-link-set-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const n = btn.dataset.adSlot;
-        const cur = localStorage.getItem('td_coupang_ad_' + n) || COUPANG_BANNERS[n] || '';
+      btn.addEventListener('click', async () => {
+        if (!isVerifiedAdmin) return;
+        const token = localStorage.getItem('td_admin_token') || '';
+        const n = String(btn.dataset.adSlot);
+        const cur = serverBanners[n] || '';
         const label = n === 'right' ? '우측 배너' : `배너 ${n}`;
         const next = prompt(`쿠팡파트너스 ${label} 링크(URL) 또는 배너 HTML/iframe 코드를 입력하세요:`, cur);
         if (next === null) return;
         const val = next.trim();
-        if (!val) {
-          localStorage.removeItem('td_coupang_ad_' + n);
-          location.reload();
+        const updated = Object.assign({}, serverBanners, { [n]: val });
+        const res = await fetch('/api/banners', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ banners: updated }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.error || '배너 저장 실패');
           return;
         }
-        localStorage.setItem('td_coupang_ad_' + n, val);
+        serverBanners = updated;
         applyCoupangBanner(n, val);
+        alert('배너가 저장되었습니다.');
       });
     });
+
+    loadServerBanners();
 
     state.category = readCategoryFromPath();
     loadItems();

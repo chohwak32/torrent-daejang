@@ -95,6 +95,52 @@
           <div id="adminList" class="divide-y divide-gray-100 text-xs"></div>
         </div>
       </div>
+
+      <div class="bg-white border border-slate-300 rounded-2xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-black text-slate-900">관리자 비밀번호 변경 (D1 저장)</h2>
+          <p class="text-[11px] text-gray-500">변경된 비밀번호는 해시 형태로 D1 <code>admin_config</code> 테이블에 저장됩니다.</p>
+        </div>
+        <form id="changePwForm" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs items-end">
+          <div>
+            <label class="block font-bold mb-1">현재 비밀번호</label>
+            <input id="curPw" type="password" required placeholder="현재 비밀번호" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">새 비밀번호 (6자 이상)</label>
+            <input id="newPw" type="password" required minlength="6" placeholder="새 비밀번호" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+          </div>
+          <button type="submit" class="py-2 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold">비밀번호 변경</button>
+        </form>
+      </div>
+
+      <div class="bg-white border border-amber-300 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-black text-amber-800">쿠팡파트너스 배너 관리 (상단 3개 + 우측 1개)</h2>
+            <p class="text-[11px] text-gray-500">관리자 전용 저장소(D1)에 저장되며, 일반 방문자에게는 배너만 노출됩니다.</p>
+          </div>
+          <button id="saveBannersBtn" type="button" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">배너 저장</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block font-bold mb-1">상단 배너 1 (URL 또는 iframe/HTML)</label>
+            <input id="banner1" type="text" placeholder="https://link.coupang.com/..." class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">상단 배너 2 (URL 또는 iframe/HTML)</label>
+            <input id="banner2" type="text" placeholder="https://link.coupang.com/..." class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">상단 배너 3 (URL 또는 iframe/HTML)</label>
+            <input id="banner3" type="text" placeholder="https://link.coupang.com/..." class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">우측 사이드바 배너 (URL 또는 iframe/HTML)</label>
+            <input id="bannerRight" type="text" placeholder="https://link.coupang.com/..." class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -134,6 +180,7 @@
       const data = await res.json();
       showPanel(data.adminId);
       loadAdminItems();
+      loadAdminBanners();
     }
 
     function showLogin() {
@@ -241,6 +288,53 @@
       toast('삭제되었습니다.');
       loadAdminItems();
     }
+
+    async function loadAdminBanners() {
+      try {
+        const res = await fetch('/api/banners');
+        if (!res.ok) return;
+        const data = await res.json();
+        const b = data.banners || {};
+        $('banner1').value = b['1'] || '';
+        $('banner2').value = b['2'] || '';
+        $('banner3').value = b['3'] || '';
+        $('bannerRight').value = b.right || '';
+      } catch (_) {}
+    }
+
+    $('saveBannersBtn').addEventListener('click', async () => {
+      const payload = {
+        banners: {
+          '1': $('banner1').value.trim(),
+          '2': $('banner2').value.trim(),
+          '3': $('banner3').value.trim(),
+          right: $('bannerRight').value.trim(),
+        },
+      };
+      const res = await fetch('/api/banners', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return toast(data.error || '배너 저장 실패');
+      toast('쿠팡파트너스 배너가 저장되었습니다.');
+    });
+
+    $('changePwForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const currentPassword = $('curPw').value;
+      const newPassword = $('newPw').value;
+      const res = await fetch('/api/admin/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return toast(data.error || '비밀번호 변경 실패');
+      $('changePwForm').reset();
+      toast(data.message || '비밀번호가 변경되었습니다.');
+    });
 
     $('refreshBtn').addEventListener('click', loadAdminItems);
     lucide.createIcons();

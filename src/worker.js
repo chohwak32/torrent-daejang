@@ -32,7 +32,7 @@ export default {
       if (url.pathname === '/api/health' && request.method === 'GET') {
         return json({
           ok: true,
-          version: 'v23',
+          version: 'v25',
           cloudBindings: hasCloudBindings,
           bindings: { db: hasDB, bucket: hasBucket },
           adminId,
@@ -43,17 +43,86 @@ export default {
         const body = await request.json().catch(() => ({}));
         const id = String(body.id || '').trim();
         const password = String(body.password || '');
-        if (id !== adminId || password !== adminPw) {
+        if (id !== adminId) {
+          return json({ error: '관리자 ID 또는 비밀번호가 올바르지 않습니다.' }, 401);
+        }
+        const valid = await verifyAdminPassword(env, hasDB, id, password, adminPw, sessionSecret);
+        if (!valid) {
           return json({ error: '관리자 ID 또는 비밀번호가 올바르지 않습니다.' }, 401);
         }
         const token = await issueSessionToken(id, sessionSecret);
         return json({ ok: true, adminId: id, token, expiresInMs: TOKEN_TTL_MS });
       }
 
+      if (url.pathname === '/api/admin/password' && request.method === 'POST') {
+        const auth = await verifyRequestAdmin(request, adminId, sessionSecret);
+        if (!auth.ok) {
+          return json({ error: '관리자(admin32) 로그인 후 비밀번호를 변경할 수 있습니다.' }, 401);
+        }
+        if (!hasDB) {
+          return json({ error: 'D1 데이터베이스 바인딩이 없습니다.' }, 503);
+        }
+        const body = await request.json().catch(() => ({}));
+        const currentPassword = String(body.currentPassword || '');
+        const newPassword = String(body.newPassword || '');
+        if (newPassword.length < 6) {
+          return json({ error: '새 비밀번호는 6자 이상이어야 합니다.' }, 400);
+        }
+        const currentValid = await verifyAdminPassword(env, hasDB, auth.adminId, currentPassword, adminPw, sessionSecret);
+        if (!currentValid) {
+          return json({ error: '현재 비밀번호가 올바르지 않습니다.' }, 400);
+        }
+        await saveAdminPasswordToD1(env, auth.adminId, newPassword, sessionSecret);
+        return json({ ok: true, message: 'D1에 관리자 비밀번호가 변경되었습니다.' });
+      }
+
       if (url.pathname === '/api/admin/verify' && request.method === 'GET') {
         const auth = await verifyRequestAdmin(request, adminId, sessionSecret);
         if (!auth.ok) return json({ ok: false, error: auth.error }, 401);
         return json({ ok: true, adminId: auth.adminId });
+      }
+
+      if (url.pathname === '/api/banners' && request.method === 'GET') {
+        const defaults = { '1': '', '2': '', '3': '', right: '' };
+        if (!hasDB) return json({ ok: true, banners: defaults, source: 'default' });
+        try {
+          await env.DB.prepare(
+            'CREATE TABLE IF NOT EXISTS site_banners (slot TEXT PRIMARY KEY, content TEXT NOT NULL DEFAULT "", updated_at TEXT NOT NULL DEFAULT "")'
+          ).run();
+          const { results } = await env.DB.prepare('SELECT slot, content FROM site_banners').all();
+          const banners = { ...defaults };
+          for (const r of (results || [])) {
+            if (Object.prototype.hasOwnProperty.call(banners, r.slot)) {
+              banners[r.slot] = String(r.content || '');
+            }
+          }
+          return json({ ok: true, banners, source: 'd1' });
+        } catch (e) {
+          return json({ ok: true, banners: defaults, source: 'fallback', warning: e.message || String(e) });
+        }
+      }
+
+      if (url.pathname === '/api/banners' && request.method === 'PUT') {
+        const auth = await verifyRequestAdmin(request, adminId, sessionSecret);
+        if (!auth.ok) {
+          return json({ error: '관리자(admin32) 로그인 후 배너를 수정할 수 있습니다.' }, 401);
+        }
+        if (!hasDB) return json({ error: 'D1 데이터베이스 바인딩이 없습니다.' }, 503);
+        const body = await request.json().catch(() => ({}));
+        const incoming = body.banners && typeof body.banners === 'object' ? body.banners : body;
+        const slots = ['1', '2', '3', 'right'];
+        const now = new Date().toISOString();
+        await env.DB.prepare(
+          'CREATE TABLE IF NOT EXISTS site_banners (slot TEXT PRIMARY KEY, content TEXT NOT NULL DEFAULT "", updated_at TEXT NOT NULL DEFAULT "")'
+        ).run();
+        for (const s of slots) {
+          const val = String(incoming[s] ?? '').trim();
+          await env.DB.prepare(
+            `INSERT INTO site_banners (slot, content, updated_at) VALUES (?, ?, ?)
+             ON CONFLICT(slot) DO UPDATE SET content = excluded.content, updated_at = excluded.updated_at`
+          ).bind(s, val, now).run();
+        }
+        return json({ ok: true });
       }
 
       if (url.pathname === '/api/items' && request.method === 'GET') {
@@ -335,4 +404,45 @@ async function signHmac(message, secret) {
   return Array.from(new Uint8Array(buf))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
+}
+
+async function ensureAdminConfigTable(env) {
+  await env.DB.prepare(
+    'CREATE TABLE IF NOT EXISTS admin_config (admin_id TEXT PRIMARY KEY, password_hash TEXT NOT NULL, salt TEXT NOT NULL, updated_at TEXT NOT NULL)'
+  ).run();
+}
+
+async function sha256Hex(text) {
+  const enc = new TextEncoder();
+  const buf = await crypto.subtle.digest('SHA-256', enc.encode(text));
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function saveAdminPasswordToD1(env, adminId, plainPassword, secret) {
+  await ensureAdminConfigTable(env);
+  const salt = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const hash = await sha256Hex(`${salt}:${secret}:${plainPassword}`);
+  const now = new Date().toISOString();
+  await env.DB.prepare(
+    `INSERT INTO admin_config (admin_id, password_hash, salt, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(admin_id) DO UPDATE SET password_hash = excluded.password_hash, salt = excluded.salt, updated_at = excluded.updated_at`
+  ).bind(adminId, hash, salt, now).run();
+}
+
+async function verifyAdminPassword(env, hasDB, adminId, plainPassword, fallbackPw, secret) {
+  if (hasDB) {
+    try {
+      await ensureAdminConfigTable(env);
+      const row = await env.DB.prepare(
+        'SELECT password_hash, salt FROM admin_config WHERE admin_id = ?'
+      ).bind(adminId).first();
+      if (row && row.password_hash && row.salt) {
+        const calc = await sha256Hex(`${row.salt}:${secret}:${plainPassword}`);
+        return calc === row.password_hash;
+      }
+    } catch (_) {}
+  }
+  return plainPassword === fallbackPw;
 }
