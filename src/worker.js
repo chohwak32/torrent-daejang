@@ -32,7 +32,7 @@ export default {
       if (url.pathname === '/api/health' && request.method === 'GET') {
         return json({
           ok: true,
-          version: 'v17',
+          version: 'v20',
           cloudBindings: hasCloudBindings,
           bindings: { db: hasDB, bucket: hasBucket },
           adminId,
@@ -196,16 +196,25 @@ export default {
         if (!row) return json({ error: 'Not found' }, 404);
 
         const obj = await env.BUCKET.get(row.r2_key);
-        if (!obj) return json({ error: 'File missing in R2' }, 404);
+        if (!obj || !obj.body) return json({ error: 'File missing in R2' }, 404);
 
         await env.DB.prepare('UPDATE items SET downloads = downloads + 1 WHERE id = ?').bind(id).run();
 
+        const safeFileName = String(row.file_name || 'download').replace(/[\r\n"]/g, '_');
+        const asciiFallback = safeFileName.replace(/[^\x20-\x7E]/g, '_') || 'download';
         const headers = new Headers(corsHeaders);
-        headers.set('Content-Type', obj.httpMetadata?.contentType || 'application/octet-stream');
+        const isTorrent = safeFileName.toLowerCase().endsWith('.torrent');
+        headers.set(
+          'Content-Type',
+          isTorrent ? 'application/x-bittorrent' : (obj.httpMetadata?.contentType || 'application/octet-stream')
+        );
         headers.set(
           'Content-Disposition',
-          `attachment; filename*=UTF-8''${encodeURIComponent(row.file_name)}`
+          `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(safeFileName)}`
         );
+        headers.set('X-Content-Type-Options', 'nosniff');
+        headers.set('Cache-Control', 'no-store');
+        if (obj.size) headers.set('Content-Length', String(obj.size));
         return new Response(obj.body, { headers });
       }
 
@@ -246,6 +255,11 @@ export default {
       if (url.pathname === '/admin' || url.pathname === '/admin/') {
         const adminUrl = new URL('/admin.html', request.url);
         return env.ASSETS ? env.ASSETS.fetch(new Request(adminUrl.toString(), request)) : new Response('Not found', { status: 404 });
+      }
+
+      if (url.pathname.startsWith('/category/')) {
+        const indexUrl = new URL('/index.html', request.url);
+        return env.ASSETS ? env.ASSETS.fetch(new Request(indexUrl.toString(), request)) : new Response('Not found', { status: 404 });
       }
 
       return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
