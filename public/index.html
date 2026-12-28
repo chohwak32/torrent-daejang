@@ -76,50 +76,38 @@
   </header>
 
   <main class="flex-1 max-w-[1360px] w-full mx-auto px-3 py-4 space-y-4">
-    <section id="topAdBanners" class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-      <div class="rounded-lg bg-white border border-amber-300 p-3 flex flex-col justify-center gap-1.5 overflow-hidden">
+    <section id="topAdBanners" class="hidden grid-cols-1 md:grid-cols-3 gap-2.5">
+      <div id="bannerCard1" class="hidden rounded-lg bg-white border border-amber-300 p-3 flex-col justify-center gap-1.5 overflow-hidden">
         <div class="flex items-center justify-between text-[10px] text-gray-500">
-          <span class="font-bold text-amber-700">쿠팡파트너스 배너 1</span>
-          <div class="flex items-center gap-1.5">
+          <span class="ad-admin-label hidden font-bold text-amber-700">배너 1 관리</span>
+          <div class="flex items-center gap-1.5 ml-auto">
             <button type="button" data-ad-slot="1" class="ad-link-set-btn hidden px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
-            <span>AD</span>
+            <span class="ad-badge hidden">AD</span>
           </div>
         </div>
-        <div id="coupangSlot1" class="coupang-slot h-[68px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-1 text-[11px] text-gray-600 text-center overflow-hidden">
-          <a href="https://link.coupang.com/" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full flex items-center justify-center gap-2 font-bold text-amber-900 hover:text-amber-700 truncate">
-            <span>쿠팡파트너스 배너 1 링크를 입력하세요</span>
-          </a>
-        </div>
+        <div id="coupangSlot1" class="coupang-slot h-[68px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-1 text-[11px] text-gray-600 text-center overflow-hidden"></div>
       </div>
 
-      <div class="rounded-lg bg-white border border-amber-300 p-3 flex flex-col justify-center gap-1.5 overflow-hidden">
+      <div id="bannerCard2" class="hidden rounded-lg bg-white border border-amber-300 p-3 flex-col justify-center gap-1.5 overflow-hidden">
         <div class="flex items-center justify-between text-[10px] text-gray-500">
-          <span class="font-bold text-amber-700">쿠팡파트너스 배너 2</span>
-          <div class="flex items-center gap-1.5">
+          <span class="ad-admin-label hidden font-bold text-amber-700">배너 2 관리</span>
+          <div class="flex items-center gap-1.5 ml-auto">
             <button type="button" data-ad-slot="2" class="ad-link-set-btn hidden px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
-            <span>AD</span>
+            <span class="ad-badge hidden">AD</span>
           </div>
         </div>
-        <div id="coupangSlot2" class="coupang-slot h-[68px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-1 text-[11px] text-gray-600 text-center overflow-hidden">
-          <a href="https://link.coupang.com/" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full flex items-center justify-center gap-2 font-bold text-amber-900 hover:text-amber-700 truncate">
-            <span>쿠팡파트너스 배너 2 링크를 입력하세요</span>
-          </a>
-        </div>
+        <div id="coupangSlot2" class="coupang-slot h-[68px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-1 text-[11px] text-gray-600 text-center overflow-hidden"></div>
       </div>
 
-      <div class="rounded-lg bg-white border border-amber-300 p-3 flex flex-col justify-center gap-1.5 overflow-hidden">
+      <div id="bannerCard3" class="hidden rounded-lg bg-white border border-amber-300 p-3 flex-col justify-center gap-1.5 overflow-hidden">
         <div class="flex items-center justify-between text-[10px] text-gray-500">
-          <span class="font-bold text-amber-700">쿠팡파트너스 배너 3</span>
-          <div class="flex items-center gap-1.5">
+          <span class="ad-admin-label hidden font-bold text-amber-700">배너 3 관리</span>
+          <div class="flex items-center gap-1.5 ml-auto">
             <button type="button" data-ad-slot="3" class="ad-link-set-btn hidden px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
-            <span>AD</span>
+            <span class="ad-badge hidden">AD</span>
           </div>
         </div>
-        <div id="coupangSlot3" class="coupang-slot h-[68px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-1 text-[11px] text-gray-600 text-center overflow-hidden">
-          <a href="https://link.coupang.com/" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full flex items-center justify-center gap-2 font-bold text-amber-900 hover:text-amber-700 truncate">
-            <span>쿠팡파트너스 배너 3 링크를 입력하세요</span>
-          </a>
-        </div>
+        <div id="coupangSlot3" class="coupang-slot h-[68px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-1 text-[11px] text-gray-600 text-center overflow-hidden"></div>
       </div>
     </section>
 
@@ -230,20 +218,15 @@
       </section>
 
       <aside class="lg:col-span-3 space-y-4">
-        <div class="rounded-lg bg-white border border-amber-300 p-3 flex flex-col justify-center gap-1.5 overflow-hidden">
+        <div id="bannerCardright" class="hidden rounded-lg bg-white border border-amber-300 p-3 flex-col justify-center gap-1.5 overflow-hidden">
           <div class="flex items-center justify-between text-[10px] text-gray-500">
-            <span class="font-bold text-amber-700">쿠팡파트너스 우측 배너</span>
-            <div class="flex items-center gap-1.5">
+            <span class="ad-admin-label hidden font-bold text-amber-700">우측 배너 관리</span>
+            <div class="flex items-center gap-1.5 ml-auto">
               <button type="button" data-ad-slot="right" class="ad-link-set-btn hidden px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
-              <span>AD</span>
+              <span class="ad-badge hidden">AD</span>
             </div>
           </div>
-          <div id="coupangSlotright" class="coupang-slot h-[250px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-2 text-[11px] text-gray-600 text-center overflow-hidden">
-            <a href="https://link.coupang.com/" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full flex flex-col items-center justify-center gap-2 font-bold text-amber-900 hover:text-amber-700">
-              <span>쿠팡파트너스 우측 배너</span>
-              <span class="text-[10px] font-normal text-gray-500">링크 또는 iframe 코드를 입력하세요</span>
-            </a>
-          </div>
+          <div id="coupangSlotright" class="coupang-slot h-[250px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-2 text-[11px] text-gray-600 text-center overflow-hidden"></div>
         </div>
 
         <div id="storageStatsCard" class="hidden bg-white border border-gray-200 rounded-lg p-3 space-y-2">
@@ -286,8 +269,9 @@
     </div>
   </main>
 
-  <footer class="bg-white border-t border-gray-200 py-4 mt-8 text-center text-xs text-gray-500">
-    © 2026 토렌트 대장
+  <footer class="bg-white border-t border-gray-200 py-4 mt-8 text-center text-xs text-gray-500 space-y-1">
+    <div>© 2026 토렌트 대장</div>
+    <div class="text-[11px] text-gray-400">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
   </footer>
 
 
@@ -543,7 +527,7 @@
         $('statSize').textContent = fmtBytes(st.total_bytes);
         $('statDownloads').textContent = st.total_downloads;
         card.classList.remove('hidden');
-        document.querySelectorAll('.ad-link-set-btn').forEach((btn) => btn.classList.remove('hidden'));
+        syncBannerVisibility();
       } catch (_) {
         card.classList.add('hidden');
       }
@@ -572,6 +556,37 @@
       });
     }
 
+    function syncBannerVisibility() {
+      const topSec = $('topAdBanners');
+      let anyTopVisible = false;
+      ['1', '2', '3'].forEach((n) => {
+        const card = $('bannerCard' + n);
+        const hasContent = Boolean(String(serverBanners[n] || '').trim());
+        const show = hasContent || isVerifiedAdmin;
+        if (card) {
+          card.classList.toggle('hidden', !show);
+          card.classList.toggle('flex', show);
+        }
+        if (show) anyTopVisible = true;
+      });
+      if (topSec) {
+        topSec.classList.toggle('hidden', !anyTopVisible);
+        topSec.classList.toggle('grid', anyTopVisible);
+      }
+
+      const rightCard = $('bannerCardright');
+      const rightHasContent = Boolean(String(serverBanners.right || '').trim());
+      const showRight = rightHasContent || isVerifiedAdmin;
+      if (rightCard) {
+        rightCard.classList.toggle('hidden', !showRight);
+        rightCard.classList.toggle('flex', showRight);
+      }
+
+      document.querySelectorAll('.ad-link-set-btn').forEach((btn) => btn.classList.toggle('hidden', !isVerifiedAdmin));
+      document.querySelectorAll('.ad-admin-label').forEach((el) => el.classList.toggle('hidden', !isVerifiedAdmin));
+      document.querySelectorAll('.ad-badge').forEach((el) => el.classList.toggle('hidden', !isVerifiedAdmin));
+    }
+
     function applyCoupangBanner(slotNum, value) {
       const slot = $('coupangSlot' + slotNum);
       if (!slot) return;
@@ -582,11 +597,8 @@
       slot.className = `coupang-slot ${hClass} w-full flex items-center justify-center rounded overflow-hidden border border-amber-200 bg-amber-50`;
 
       if (!trimmed) {
-        if (isRight) {
-          slot.innerHTML = `<a href="https://link.coupang.com/" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full flex flex-col items-center justify-center gap-2 font-bold text-amber-900 hover:text-amber-700"><span>쿠팡파트너스 우측 배너</span><span class="text-[10px] font-normal text-gray-500">관리자 등록 대기 중</span></a>`;
-        } else {
-          slot.innerHTML = `<a href="https://link.coupang.com/" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full flex items-center justify-center gap-2 font-bold text-amber-900 hover:text-amber-700 truncate"><span>쿠팡파트너스 ${label}</span></a>`;
-        }
+        slot.innerHTML = '';
+        syncBannerVisibility();
         return;
       }
 
@@ -599,6 +611,7 @@
         } else {
           slot.innerHTML = `<a href="${escapeXml(trimmed)}" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full px-3 flex items-center justify-between gap-2 bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black text-xs hover:brightness-105"><span class="truncate">쿠팡파트너스 추천 상품 ${slotNum}</span><span class="px-2 py-0.5 rounded bg-slate-950 text-white text-[10px] shrink-0">바로가기</span></a>`;
         }
+        syncBannerVisibility();
         return;
       }
 
@@ -613,6 +626,7 @@
         oldScript.replaceWith(s);
       });
       fitCoupangSlot(slot);
+      syncBannerVisibility();
     }
 
     async function loadServerBanners() {
@@ -623,6 +637,7 @@
         serverBanners = Object.assign({ '1': '', '2': '', '3': '', right: '' }, data.banners || {});
       } catch (_) {}
       ['1', '2', '3', 'right'].forEach((n) => applyCoupangBanner(n, serverBanners[n] || ''));
+      syncBannerVisibility();
     }
 
     window.addEventListener('resize', () => {
