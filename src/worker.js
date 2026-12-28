@@ -29,10 +29,16 @@ export default {
     const sessionSecret = String(env.ADMIN_SESSION_SECRET || 'torrent-daejang-secret-change-me');
 
     try {
+      if (url.pathname === '/favicon.ico') {
+        return new Response(FAVICON_SVG, {
+          headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' },
+        });
+      }
+
       if (url.pathname === '/api/health' && request.method === 'GET') {
         return json({
           ok: true,
-          version: 'v27',
+          version: 'v29',
           cloudBindings: hasCloudBindings,
           bindings: { db: hasDB, bucket: hasBucket },
           adminId,
@@ -140,7 +146,7 @@ export default {
         const sort = url.searchParams.get('sort') || 'latest';
 
         let sql =
-          'SELECT id, title, file_name, category, tags_json, description, size_bytes, downloads, image_key, r2_key, created_at FROM items';
+          'SELECT id, title, file_name, category, tags_json, description, size_bytes, downloads, image_key, subtitle_key, r2_key, created_at FROM items';
         const binds = [];
         if (category !== '전체') {
           sql += ' WHERE category = ?';
@@ -227,10 +233,24 @@ export default {
           }
         }
 
+        let subtitleKey = '';
+        const subtitle = form.get('subtitle');
+        if (subtitle && typeof subtitle.arrayBuffer === 'function' && subtitle.size > 0) {
+          subtitleKey = `subtitles/${id}-${sanitizeName(subtitle.name)}`;
+          try {
+            await env.BUCKET.put(subtitleKey, await subtitle.arrayBuffer(), {
+              httpMetadata: { contentType: subtitle.type || 'application/octet-stream' },
+            });
+          } catch (e) {
+            return json({ error: `R2 자막 저장 실패: ${e.message || e}` }, 500);
+          }
+        }
+
         try {
+          await ensureItemsSubtitleColumn(env);
           await env.DB.prepare(
-            `INSERT INTO items (id, title, file_name, category, tags_json, description, size_bytes, downloads, image_key, r2_key, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`
+            `INSERT INTO items (id, title, file_name, category, tags_json, description, size_bytes, downloads, image_key, subtitle_key, r2_key, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)`
           )
             .bind(
               id,
@@ -241,6 +261,7 @@ export default {
               description,
               file.size,
               imageKey,
+              subtitleKey,
               r2Key,
               createdAt
             )
@@ -261,8 +282,25 @@ export default {
       if (dlMatch && request.method === 'GET') {
         if (!hasCloudBindings) return json({ error: 'Cloud storage unavailable' }, 503);
         const id = Number(dlMatch[1]);
-        const row = await env.DB.prepare('SELECT file_name, r2_key FROM items WHERE id = ?').bind(id).first();
+        await ensureItemsSubtitleColumn(env);
+        const row = await env.DB.prepare('SELECT file_name, r2_key, subtitle_key FROM items WHERE id = ?').bind(id).first();
         if (!row) return json({ error: 'Not found' }, 404);
+
+        const dlType = url.searchParams.get('type') || 'file';
+        if (dlType === 'subtitle') {
+          if (!row.subtitle_key) return json({ error: '등록된 자막 파일이 없습니다.' }, 404);
+          const subObj = await env.BUCKET.get(row.subtitle_key);
+          if (!subObj || !subObj.body) return json({ error: 'R2에 자막 파일이 없습니다.' }, 404);
+          const subName = String(row.subtitle_key.split('/').pop() || 'subtitle.srt').replace(/^[0-9]+-/, '');
+          const safeSub = subName.replace(/[\r\n"]/g, '_');
+          const asciiSub = safeSub.replace(/[^\x20-\x7E]/g, '_') || 'subtitle.srt';
+          const headers = new Headers(corsHeaders);
+          headers.set('Content-Type', subObj.httpMetadata?.contentType || 'application/octet-stream');
+          headers.set('Content-Disposition', `attachment; filename="${asciiSub}"; filename*=UTF-8''${encodeURIComponent(safeSub)}`);
+          headers.set('X-Content-Type-Options', 'nosniff');
+          headers.set('Cache-Control', 'no-store');
+          return new Response(subObj.body, { headers });
+        }
 
         let obj = row.r2_key ? await env.BUCKET.get(row.r2_key) : null;
         if ((!obj || !obj.body) && row.r2_key) {
@@ -327,19 +365,99 @@ export default {
         return new Response(obj.body, { headers });
       }
 
-      const delMatch = url.pathname.match(/^\/api\/items\/(\d+)$/);
-      if (delMatch && request.method === 'DELETE') {
+      const itemMatch = url.pathname.match(/^\/api\/items\/(\d+)$/);
+      if (itemMatch && request.method === 'PUT') {
+        const auth = await verifyRequestAdmin(request, adminId, sessionSecret);
+        if (!auth.ok) {
+          return json({ error: '관리자(admin32) 로그인 후 수정할 수 있습니다.' }, 401);
+        }
+        if (!hasDB || !hasBucket) return json({ error: 'Cloud storage unavailable' }, 503);
+        await ensureItemsSubtitleColumn(env);
+        const id = Number(itemMatch[1]);
+        const row = await env.DB.prepare('SELECT id, title, file_name, category, tags_json, description, size_bytes, image_key, subtitle_key, r2_key FROM items WHERE id = ?').bind(id).first();
+        if (!row) return json({ error: 'Not found' }, 404);
+
+        const ct = request.headers.get('Content-Type') || '';
+        let title = row.title;
+        let category = row.category;
+        let tagsJson = row.tags_json || '[]';
+        let description = row.description || '';
+        let fileName = row.file_name;
+        let sizeBytes = row.size_bytes;
+        let r2Key = row.r2_key;
+        let imageKey = row.image_key || '';
+        let subtitleKey = row.subtitle_key || '';
+
+        if (ct.includes('multipart/form-data')) {
+          const form = await request.formData().catch(() => null);
+          if (!form) return json({ error: 'multipart/form-data 파싱 실패' }, 400);
+          title = String(form.get('title') ?? title).trim() || row.title;
+          category = String(form.get('category') ?? category).trim() || row.category;
+          const tagsRaw = String(form.get('tags') ?? '');
+          tagsJson = JSON.stringify(tagsRaw.split(',').map((t) => t.trim()).filter(Boolean));
+          description = String(form.get('description') ?? description).trim();
+
+          const newFile = form.get('file');
+          if (newFile && typeof newFile.arrayBuffer === 'function' && newFile.size > 0) {
+            const nextKey = `files/${id}-${sanitizeName(newFile.name)}`;
+            await env.BUCKET.put(nextKey, await newFile.arrayBuffer(), {
+              httpMetadata: { contentType: newFile.type || 'application/octet-stream' },
+            });
+            if (r2Key && r2Key !== nextKey) await env.BUCKET.delete(r2Key).catch(() => {});
+            r2Key = nextKey;
+            fileName = newFile.name;
+            sizeBytes = newFile.size;
+          }
+
+          const newImg = form.get('image');
+          if (newImg && typeof newImg.arrayBuffer === 'function' && newImg.size > 0) {
+            const nextImgKey = `images/${id}-${sanitizeName(newImg.name)}`;
+            await env.BUCKET.put(nextImgKey, await newImg.arrayBuffer(), {
+              httpMetadata: { contentType: newImg.type || 'image/jpeg' },
+            });
+            if (imageKey && imageKey !== nextImgKey) await env.BUCKET.delete(imageKey).catch(() => {});
+            imageKey = nextImgKey;
+          }
+
+          const newSub = form.get('subtitle');
+          if (newSub && typeof newSub.arrayBuffer === 'function' && newSub.size > 0) {
+            const nextSubKey = `subtitles/${id}-${sanitizeName(newSub.name)}`;
+            await env.BUCKET.put(nextSubKey, await newSub.arrayBuffer(), {
+              httpMetadata: { contentType: newSub.type || 'application/octet-stream' },
+            });
+            if (subtitleKey && subtitleKey !== nextSubKey) await env.BUCKET.delete(subtitleKey).catch(() => {});
+            subtitleKey = nextSubKey;
+          }
+        } else {
+          const body = await request.json().catch(() => ({}));
+          title = String(body.title ?? title).trim() || row.title;
+          category = String(body.category ?? category).trim() || row.category;
+          if (Array.isArray(body.tags)) tagsJson = JSON.stringify(body.tags);
+          else if (typeof body.tags === 'string') tagsJson = JSON.stringify(body.tags.split(',').map((t) => t.trim()).filter(Boolean));
+          description = String(body.description ?? description).trim();
+        }
+
+        await env.DB.prepare(
+          'UPDATE items SET title = ?, file_name = ?, category = ?, tags_json = ?, description = ?, size_bytes = ?, image_key = ?, subtitle_key = ?, r2_key = ? WHERE id = ?'
+        ).bind(title, fileName, category, tagsJson, description, sizeBytes, imageKey, subtitleKey, r2Key, id).run();
+
+        return json({ ok: true, id });
+      }
+
+      if (itemMatch && request.method === 'DELETE') {
         const auth = await verifyRequestAdmin(request, adminId, sessionSecret);
         if (!auth.ok) {
           return json({ error: '관리자(admin32) 로그인 후 삭제할 수 있습니다.' }, 401);
         }
         if (!hasDB || !hasBucket) return json({ error: 'Cloud storage unavailable' }, 503);
-        const id = Number(delMatch[1]);
-        const row = await env.DB.prepare('SELECT r2_key, image_key FROM items WHERE id = ?').bind(id).first();
+        await ensureItemsSubtitleColumn(env);
+        const id = Number(itemMatch[1]);
+        const row = await env.DB.prepare('SELECT r2_key, image_key, subtitle_key FROM items WHERE id = ?').bind(id).first();
         if (!row) return json({ error: 'Not found' }, 404);
 
         if (row.r2_key) await env.BUCKET.delete(row.r2_key);
         if (row.image_key) await env.BUCKET.delete(row.image_key);
+        if (row.subtitle_key) await env.BUCKET.delete(row.subtitle_key);
         await env.DB.prepare('DELETE FROM items WHERE id = ?').bind(id).run();
 
         return json({ ok: true });
@@ -446,3 +564,11 @@ async function verifyAdminPassword(env, hasDB, adminId, plainPassword, fallbackP
   }
   return plainPassword === fallbackPw;
 }
+
+async function ensureItemsSubtitleColumn(env) {
+  try {
+    await env.DB.prepare('ALTER TABLE items ADD COLUMN subtitle_key TEXT NOT NULL DEFAULT ""').run();
+  } catch (_) {}
+}
+
+const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="14" fill="#fbbf24" stroke="#111827" stroke-width="4"/><path d="M20 20h24v8h-8v20h-8V28h-8z" fill="#111827"/><circle cx="48" cy="46" r="6" fill="#0284c7" stroke="#111827" stroke-width="2.5"/></svg>';

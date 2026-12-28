@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>토렌트 대장 관리자 페이지 (admin32)</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -80,6 +83,10 @@
               <img id="imgPreview" src="" alt="" class="hidden mt-2 w-full h-40 object-cover rounded-lg border border-gray-200" />
             </div>
             <div>
+              <label class="block font-bold mb-1">자막 파일 (선택 · srt, ass, vtt, smi 등)</label>
+              <input id="upSub" type="file" accept=".srt,.ass,.ssa,.vtt,.smi,.sub,.txt" class="w-full rounded-lg border border-gray-300 p-1.5" />
+            </div>
+            <div>
               <label class="block font-bold mb-1">설명</label>
               <textarea id="upDesc" rows="2" placeholder="자료 설명" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none resize-none"></textarea>
             </div>
@@ -143,6 +150,51 @@
       </div>
     </section>
   </main>
+
+    <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white border border-gray-200 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">자료 수정</h3>
+        <button id="closeEditModal" type="button" class="px-2.5 py-1 rounded-lg bg-gray-100 text-xs font-bold">닫기</button>
+      </div>
+      <form id="editItemForm" class="space-y-3 text-xs">
+        <input id="editId" type="hidden" />
+        <div>
+          <label class="block font-bold mb-1">자료 제목</label>
+          <input id="editTitle" type="text" required class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">카테고리</label>
+            <select id="editCat" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none">
+              <option>영화</option><option>드라마</option><option>시리즈</option><option>애니</option><option>영상·유틸</option><option>예능</option><option>게임</option><option>음악</option><option>가이드</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">태그 (쉼표 구분)</label>
+            <input id="editTags" type="text" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">설명</label>
+          <textarea id="editDesc" rows="2" class="w-full px-3 py-2 rounded-lg border border-gray-300 outline-none resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">원본 파일 교체 (선택)</label>
+          <input id="editFile" type="file" class="w-full rounded-lg border border-gray-300 p-1.5" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">대표 이미지 교체 (선택)</label>
+          <input id="editImg" type="file" accept="image/*" class="w-full rounded-lg border border-gray-300 p-1.5" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">자막 파일 등록/교체 (선택 · srt, ass, vtt, smi 등)</label>
+          <input id="editSub" type="file" accept=".srt,.ass,.ssa,.vtt,.smi,.sub,.txt" class="w-full rounded-lg border border-gray-300 p-1.5" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold">수정 내용 저장</button>
+      </form>
+    </div>
+  </div>
 
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-gray-900 text-white text-xs font-semibold shadow-xl"></div>
 
@@ -239,6 +291,8 @@
       fd.append('file', file);
       const img = $('upImg').files[0];
       if (img) fd.append('image', img);
+      const sub = $('upSub').files[0];
+      if (sub) fd.append('subtitle', sub);
 
       const res = await fetch('/api/upload', {
         method: 'POST',
@@ -265,16 +319,20 @@
       const res = await fetch('/api/items?category=전체');
       const data = await res.json();
       const items = data.items || [];
+      window._adminItems = items;
       $('adminList').innerHTML = items.length ? items.map((it) => `
         <div class="py-3 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             ${it.image_key ? `<img src="/api/image/${it.id}" class="w-12 h-16 object-cover rounded border border-gray-200 shrink-0" />` : `<div class="w-12 h-16 rounded bg-gray-100 flex items-center justify-center text-[10px] text-gray-500 shrink-0">${it.category}</div>`}
             <div class="min-w-0">
-              <div class="font-bold truncate">${it.title}</div>
+              <div class="font-bold truncate">${it.title} ${it.subtitle_key ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px]">자막</span>' : ''}</div>
               <div class="text-[11px] text-gray-500 truncate">${it.file_name} · ${fmtBytes(it.size_bytes)} · DL ${it.downloads}</div>
             </div>
           </div>
-          <button onclick="deleteAdminItem(${it.id})" class="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-600 font-bold hover:bg-rose-50 shrink-0">삭제</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openEditModal(${it.id})" class="px-3 py-1.5 rounded-lg border border-sky-300 text-sky-700 font-bold hover:bg-sky-50">수정</button>
+            <button onclick="deleteAdminItem(${it.id})" class="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-600 font-bold hover:bg-rose-50">삭제</button>
+          </div>
         </div>
       `).join('') : `<div class="py-10 text-center text-gray-400">D1에 등록된 자료가 없습니다. (Cloudflare D1/R2 바인딩 확인)</div>`;
     }
@@ -334,6 +392,52 @@
       if (!res.ok) return toast(data.error || '비밀번호 변경 실패');
       $('changePwForm').reset();
       toast(data.message || '비밀번호가 변경되었습니다.');
+    });
+
+    
+    function openEditModal(id) {
+      const it = (window._adminItems || []).find((x) => Number(x.id) === Number(id));
+      if (!it) return;
+      $('editId').value = it.id;
+      $('editTitle').value = it.title || '';
+      $('editCat').value = it.category || '영화';
+      let tags = [];
+      try { tags = JSON.parse(it.tags_json || '[]'); } catch (_) {}
+      $('editTags').value = Array.isArray(tags) ? tags.join(', ') : '';
+      $('editDesc').value = it.description || '';
+      $('editFile').value = '';
+      $('editImg').value = '';
+      $('editSub').value = '';
+      $('editModal').classList.remove('hidden');
+    }
+
+    $('closeEditModal').addEventListener('click', () => $('editModal').classList.add('hidden'));
+
+    $('editItemForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = $('editId').value;
+      const fd = new FormData();
+      fd.append('title', $('editTitle').value.trim());
+      fd.append('category', $('editCat').value);
+      fd.append('tags', $('editTags').value);
+      fd.append('description', $('editDesc').value.trim());
+      const f = $('editFile').files[0];
+      if (f) fd.append('file', f);
+      const img = $('editImg').files[0];
+      if (img) fd.append('image', img);
+      const sub = $('editSub').files[0];
+      if (sub) fd.append('subtitle', sub);
+
+      const res = await fetch(`/api/items/${id}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${getToken()}` },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return toast(data.error || '수정 실패');
+      $('editModal').classList.add('hidden');
+      toast('자료가 수정되었습니다.');
+      loadAdminItems();
     });
 
     $('refreshBtn').addEventListener('click', loadAdminItems);

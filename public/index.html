@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>토렌트 대장 - 미디어 인덱스 포털</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -137,6 +140,9 @@
               <h3 id="viewerTitle" class="font-black text-sm truncate"></h3>
             </div>
             <div class="flex items-center gap-2 shrink-0">
+              <button id="viewerSubtitleBtn" class="hidden px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="subtitles" class="w-3.5 h-3.5"></i> 자막 다운로드
+              </button>
               <button id="viewerDownloadBtn" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold flex items-center gap-1.5">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i> 다운로드
               </button>
@@ -440,6 +446,9 @@
       $('viewerDate').textContent = it.created_at || '-';
       $('viewerFileName').textContent = it.file_name || '-';
       $('viewerDesc').textContent = it.description || it.file_name;
+      if ($('viewerSubtitleBtn')) {
+        $('viewerSubtitleBtn').classList.toggle('hidden', !it.subtitle_key);
+      }
 
       const ext = String(it.file_name || '').split('.').pop().toLowerCase();
       const previewable = ['txt', 'md', 'csv', 'json', 'log', 'pdf', 'html', 'htm', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'mp4', 'webm'].includes(ext);
@@ -504,6 +513,23 @@
       $('viewerFrame').src = 'about:blank';
     });
     $('viewerDownloadBtn').addEventListener('click', () => triggerDownload(state.selected));
+    if ($('viewerSubtitleBtn')) {
+      $('viewerSubtitleBtn').addEventListener('click', async () => {
+        const it = state.selected;
+        if (!it || !it.subtitle_key) return;
+        const res = await fetch(`/api/download/${it.id}?type=subtitle`);
+        if (!res.ok) return alert('자막 다운로드에 실패했습니다.');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${it.title}.srt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      });
+    }
 
     async function syncAdminStorageStats(fallbackStats) {
       const card = $('storageStatsCard');
