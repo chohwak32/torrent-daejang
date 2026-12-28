@@ -32,7 +32,7 @@ export default {
       if (url.pathname === '/api/health' && request.method === 'GET') {
         return json({
           ok: true,
-          version: 'v20',
+          version: 'v21',
           cloudBindings: hasCloudBindings,
           bindings: { db: hasDB, bucket: hasBucket },
           adminId,
@@ -195,8 +195,32 @@ export default {
         const row = await env.DB.prepare('SELECT file_name, r2_key FROM items WHERE id = ?').bind(id).first();
         if (!row) return json({ error: 'Not found' }, 404);
 
-        const obj = await env.BUCKET.get(row.r2_key);
-        if (!obj || !obj.body) return json({ error: 'File missing in R2' }, 404);
+        let obj = row.r2_key ? await env.BUCKET.get(row.r2_key) : null;
+        if ((!obj || !obj.body) && row.r2_key) {
+          // Fallback candidates for mismatched keys across redeployments/uploads
+          const candidates = [
+            row.r2_key.replace(/^files\//, ''),
+            `files/${id}-${sanitizeName(row.file_name)}`,
+            `${id}-${sanitizeName(row.file_name)}`,
+          ];
+          for (const key of candidates) {
+            if (!key) continue;
+            const tryObj = await env.BUCKET.get(key);
+            if (tryObj && tryObj.body) {
+              obj = tryObj;
+              await env.DB.prepare('UPDATE items SET r2_key = ? WHERE id = ?').bind(key, id).run().catch(() => {});
+              break;
+            }
+          }
+        }
+        if (!obj || !obj.body) {
+          return json({
+            error: 'R2에 원본 파일이 없습니다. 관리자 페이지(/admin)에서 해당 자료를 삭제 후 다시 업로드해 주세요.',
+            code: 'FILE_MISSING_IN_R2',
+            id,
+            r2_key: row.r2_key || '',
+          }, 404);
+        }
 
         await env.DB.prepare('UPDATE items SET downloads = downloads + 1 WHERE id = ?').bind(id).run();
 

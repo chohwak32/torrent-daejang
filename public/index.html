@@ -511,7 +511,11 @@
           const res = await fetch(`/api/download/${it.id}`);
           if (!res.ok) {
             const err = await res.json().catch(() => ({}));
-            alert(err.error || `다운로드 실패 (HTTP ${res.status})`);
+            if (err.code === 'FILE_MISSING_IN_R2') {
+              alert(`"${it.title}"의 원본 파일이 R2 저장소에 없습니다.\n관리자 페이지(/admin)에서 해당 항목을 삭제 후 다시 업로드해 주세요.`);
+            } else {
+              alert(err.error || `다운로드 실패 (HTTP ${res.status})`);
+            }
             return;
           }
           const blob = await res.blob();
