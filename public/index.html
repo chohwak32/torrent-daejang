@@ -19,11 +19,9 @@
       height: 100% !important;
       max-width: 100% !important;
       max-height: 100% !important;
-      object-fit: cover;
+      object-fit: fill;
       border: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
     }
   </style>
 </head>
@@ -77,37 +75,37 @@
 
   <main class="flex-1 max-w-[1360px] w-full mx-auto px-3 py-4 space-y-4">
     <section id="topAdBanners" class="hidden grid-cols-1 md:grid-cols-3 gap-2.5">
-      <div id="bannerCard1" class="hidden rounded-lg bg-white border border-amber-300 p-3 flex-col justify-center gap-1.5 overflow-hidden">
-        <div class="flex items-center justify-between text-[10px] text-gray-500">
-          <span class="ad-admin-label hidden font-bold text-amber-700">배너 1 관리</span>
+      <div id="bannerCard1" class="hidden rounded-lg bg-white border border-amber-300 p-0 flex-col justify-center overflow-hidden relative">
+        <div class="ad-admin-bar hidden items-center justify-between text-[10px] text-gray-500 px-2.5 pt-2 pb-1 bg-white">
+          <span class="ad-admin-label font-bold text-amber-700">배너 1 관리</span>
           <div class="flex items-center gap-1.5 ml-auto">
-            <button type="button" data-ad-slot="1" class="ad-link-set-btn hidden px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
-            <span class="ad-badge hidden">AD</span>
+            <button type="button" data-ad-slot="1" class="ad-link-set-btn px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
+            <span class="ad-badge">AD</span>
           </div>
         </div>
-        <div id="coupangSlot1" class="coupang-slot h-[68px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-1 text-[11px] text-gray-600 text-center overflow-hidden"></div>
+        <div id="coupangSlot1" class="coupang-slot h-[84px] w-full flex items-center justify-center overflow-hidden"></div>
       </div>
 
-      <div id="bannerCard2" class="hidden rounded-lg bg-white border border-amber-300 p-3 flex-col justify-center gap-1.5 overflow-hidden">
-        <div class="flex items-center justify-between text-[10px] text-gray-500">
-          <span class="ad-admin-label hidden font-bold text-amber-700">배너 2 관리</span>
+      <div id="bannerCard2" class="hidden rounded-lg bg-white border border-amber-300 p-0 flex-col justify-center overflow-hidden relative">
+        <div class="ad-admin-bar hidden items-center justify-between text-[10px] text-gray-500 px-2.5 pt-2 pb-1 bg-white">
+          <span class="ad-admin-label font-bold text-amber-700">배너 2 관리</span>
           <div class="flex items-center gap-1.5 ml-auto">
-            <button type="button" data-ad-slot="2" class="ad-link-set-btn hidden px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
-            <span class="ad-badge hidden">AD</span>
+            <button type="button" data-ad-slot="2" class="ad-link-set-btn px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
+            <span class="ad-badge">AD</span>
           </div>
         </div>
-        <div id="coupangSlot2" class="coupang-slot h-[68px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-1 text-[11px] text-gray-600 text-center overflow-hidden"></div>
+        <div id="coupangSlot2" class="coupang-slot h-[84px] w-full flex items-center justify-center overflow-hidden"></div>
       </div>
 
-      <div id="bannerCard3" class="hidden rounded-lg bg-white border border-amber-300 p-3 flex-col justify-center gap-1.5 overflow-hidden">
-        <div class="flex items-center justify-between text-[10px] text-gray-500">
-          <span class="ad-admin-label hidden font-bold text-amber-700">배너 3 관리</span>
+      <div id="bannerCard3" class="hidden rounded-lg bg-white border border-amber-300 p-0 flex-col justify-center overflow-hidden relative">
+        <div class="ad-admin-bar hidden items-center justify-between text-[10px] text-gray-500 px-2.5 pt-2 pb-1 bg-white">
+          <span class="ad-admin-label font-bold text-amber-700">배너 3 관리</span>
           <div class="flex items-center gap-1.5 ml-auto">
-            <button type="button" data-ad-slot="3" class="ad-link-set-btn hidden px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
-            <span class="ad-badge hidden">AD</span>
+            <button type="button" data-ad-slot="3" class="ad-link-set-btn px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
+            <span class="ad-badge">AD</span>
           </div>
         </div>
-        <div id="coupangSlot3" class="coupang-slot h-[68px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-1 text-[11px] text-gray-600 text-center overflow-hidden"></div>
+        <div id="coupangSlot3" class="coupang-slot h-[84px] w-full flex items-center justify-center overflow-hidden"></div>
       </div>
     </section>
 
@@ -218,15 +216,15 @@
       </section>
 
       <aside class="lg:col-span-3 space-y-4">
-        <div id="bannerCardright" class="hidden rounded-lg bg-white border border-amber-300 p-3 flex-col justify-center gap-1.5 overflow-hidden">
-          <div class="flex items-center justify-between text-[10px] text-gray-500">
-            <span class="ad-admin-label hidden font-bold text-amber-700">우측 배너 관리</span>
+        <div id="bannerCardright" class="hidden rounded-lg bg-white border border-amber-300 p-0 flex-col justify-center overflow-hidden relative">
+          <div class="ad-admin-bar hidden items-center justify-between text-[10px] text-gray-500 px-2.5 pt-2 pb-1 bg-white">
+            <span class="ad-admin-label font-bold text-amber-700">우측 배너 관리</span>
             <div class="flex items-center gap-1.5 ml-auto">
-              <button type="button" data-ad-slot="right" class="ad-link-set-btn hidden px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
-              <span class="ad-badge hidden">AD</span>
+              <button type="button" data-ad-slot="right" class="ad-link-set-btn px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold">링크 설정</button>
+              <span class="ad-badge">AD</span>
             </div>
           </div>
-          <div id="coupangSlotright" class="coupang-slot h-[250px] w-full flex items-center justify-center rounded bg-amber-50/70 border border-dashed border-amber-300 px-2 py-2 text-[11px] text-gray-600 text-center overflow-hidden"></div>
+          <div id="coupangSlotright" class="coupang-slot h-[260px] w-full flex items-center justify-center overflow-hidden"></div>
         </div>
 
         <div id="storageStatsCard" class="hidden bg-white border border-gray-200 rounded-lg p-3 space-y-2">
@@ -582,19 +580,26 @@
         rightCard.classList.toggle('flex', showRight);
       }
 
-      document.querySelectorAll('.ad-link-set-btn').forEach((btn) => btn.classList.toggle('hidden', !isVerifiedAdmin));
-      document.querySelectorAll('.ad-admin-label').forEach((el) => el.classList.toggle('hidden', !isVerifiedAdmin));
-      document.querySelectorAll('.ad-badge').forEach((el) => el.classList.toggle('hidden', !isVerifiedAdmin));
+      document.querySelectorAll('.ad-admin-bar').forEach((el) => {
+        el.classList.toggle('hidden', !isVerifiedAdmin);
+        el.classList.toggle('flex', isVerifiedAdmin);
+      });
+      ['1', '2', '3', 'right'].forEach((n) => {
+        const card = $('bannerCard' + n);
+        if (!card) return;
+        card.classList.toggle('p-2', isVerifiedAdmin);
+        card.classList.toggle('p-0', !isVerifiedAdmin);
+      });
     }
 
     function applyCoupangBanner(slotNum, value) {
       const slot = $('coupangSlot' + slotNum);
       if (!slot) return;
       const isRight = String(slotNum) === 'right';
-      const hClass = isRight ? 'h-[250px]' : 'h-[68px]';
+      const hClass = isRight ? 'h-[260px]' : 'h-[84px]';
       const label = isRight ? '우측 배너' : `배너 ${slotNum}`;
       const trimmed = String(value || '').trim();
-      slot.className = `coupang-slot ${hClass} w-full flex items-center justify-center rounded overflow-hidden border border-amber-200 bg-amber-50`;
+      slot.className = `coupang-slot ${hClass} w-full flex items-center justify-center overflow-hidden ${isVerifiedAdmin ? 'rounded border border-amber-200 bg-amber-50' : ''}`;
 
       if (!trimmed) {
         slot.innerHTML = '';
@@ -605,7 +610,7 @@
       if (/^https?:\/\//i.test(trimmed) && !trimmed.includes('<')) {
         const isImg = /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(trimmed);
         if (isImg) {
-          slot.innerHTML = `<a href="${escapeXml(trimmed)}" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full block"><img src="${escapeXml(trimmed)}" alt="쿠팡파트너스 ${label}" class="w-full h-full object-cover" /></a>`;
+          slot.innerHTML = `<a href="${escapeXml(trimmed)}" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full block"><img src="${escapeXml(trimmed)}" alt="쿠팡파트너스 ${label}" class="w-full h-full object-fill" /></a>`;
         } else if (isRight) {
           slot.innerHTML = `<a href="${escapeXml(trimmed)}" target="_blank" rel="noopener noreferrer sponsored" class="w-full h-full p-4 flex flex-col items-center justify-center gap-3 bg-gradient-to-b from-amber-400 to-orange-400 text-slate-950 font-black text-sm hover:brightness-105 text-center"><span>쿠팡파트너스<br/>추천 상품 보기</span><span class="px-3 py-1 rounded bg-slate-950 text-white text-xs">바로가기</span></a>`;
         } else {
