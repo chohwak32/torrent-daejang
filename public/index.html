@@ -256,6 +256,14 @@
 
         <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
           <div class="px-3 py-2 border-b border-gray-200 flex items-center justify-between">
+            <h3 class="text-xs font-black text-gray-800">영화 TOP 5</h3>
+            <span class="text-[10px] text-gray-400">인기</span>
+          </div>
+          <ol id="rightTopMovie" class="divide-y divide-gray-100 text-[11px]"></ol>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+          <div class="px-3 py-2 border-b border-gray-200 flex items-center justify-between">
             <h3 class="text-xs font-black text-gray-800">시리즈 TOP 5</h3>
             <span class="text-[10px] text-gray-400">주간</span>
           </div>
@@ -264,10 +272,10 @@
 
         <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
           <div class="px-3 py-2 border-b border-gray-200 flex items-center justify-between">
-            <h3 class="text-xs font-black text-gray-800">애니·유틸 TOP 5</h3>
+            <h3 class="text-xs font-black text-gray-800">게임 TOP 5</h3>
             <span class="text-[10px] text-gray-400">인기</span>
           </div>
-          <ol id="rightTopUtil" class="divide-y divide-gray-100 text-[11px]"></ol>
+          <ol id="rightTopGame" class="divide-y divide-gray-100 text-[11px]"></ol>
         </div>
       </aside>
     </div>
@@ -358,13 +366,19 @@
         return `<li data-id="${it.id}" class="item-open px-2.5 py-1.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50"><span class="w-4 h-4 rounded bg-gray-100 text-gray-600 font-bold flex items-center justify-center shrink-0">${i + 1}</span><span class="truncate flex-1 text-gray-700">${it.title}</span></li>`;
       }).join('');
 
-      $('rightTopSeries').innerHTML = state.items.filter((x) => x.category === '시리즈' || x.category === '드라마').slice(0, 5).map((it, i) => (
-        `<li data-id="${it.id}" class="item-open px-3 py-1.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-50"><span class="truncate"><strong class="text-sky-600 mr-1">${i + 1}</strong>${it.title}</span><span class="text-[10px] text-gray-400">${String(it.created_at || '').slice(5)}</span></li>`
-      )).join('');
+      const renderTop5 = (targetId, badgeColor, list) => {
+        const rows = list.slice(0, 5);
+        $(targetId).innerHTML = rows.length
+          ? rows.map((it, i) => (
+              `<li data-id="${it.id}" class="item-open px-3 py-1.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-50"><span class="truncate"><strong class="${badgeColor} mr-1">${i + 1}</strong>${escapeXml(it.title)}</span><span class="text-[10px] text-gray-400 shrink-0">DL ${it.downloads || 0}</span></li>`
+            )).join('')
+          : '<li class="px-3 py-2 text-[11px] text-gray-400">등록된 자료가 없습니다.</li>';
+      };
 
-      $('rightTopUtil').innerHTML = state.items.filter((x) => x.category === '애니' || x.category === '영상·유틸' || x.category === '영화').slice(0, 5).map((it, i) => (
-        `<li data-id="${it.id}" class="item-open px-3 py-1.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-50"><span class="truncate"><strong class="text-amber-600 mr-1">${i + 1}</strong>${it.title}</span><span class="text-[10px] text-gray-400">${String(it.created_at || '').slice(5)}</span></li>`
-      )).join('');
+      const byDownloads = [...state.items].sort((a, b) => (b.downloads || 0) - (a.downloads || 0) || (b.id || 0) - (a.id || 0));
+      renderTop5('rightTopMovie', 'text-rose-600', byDownloads.filter((x) => x.category === '영화'));
+      renderTop5('rightTopSeries', 'text-sky-600', byDownloads.filter((x) => x.category === '시리즈' || x.category === '드라마'));
+      renderTop5('rightTopGame', 'text-amber-600', byDownloads.filter((x) => x.category === '게임'));
 
       $('boardTitle').textContent = state.category === '전체' ? '전체 인덱스 목록' : `${state.category} 목록`;
       $('boardCount').textContent = `${state.items.length}건`;
